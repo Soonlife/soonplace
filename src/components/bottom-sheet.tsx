@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
+import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
 
 export type SheetPosition = 0 | 1 | 2
 
@@ -12,14 +12,15 @@ function adjacentPosition(position: SheetPosition, direction: number) {
 export function BottomSheet({
   position,
   onPositionChange,
+  onDragHeightChange,
 }: {
   position: SheetPosition
   onPositionChange: (position: SheetPosition) => void
+  onDragHeightChange: (height: number | undefined) => void
 }) {
   const sheet = useRef<HTMLElement>(null)
   const handle = useRef<HTMLDivElement>(null)
   const drag = useRef<{ id: number; startY: number; startHeight: number } | null>(null)
-  const [dragHeight, setDragHeight] = useState<number>()
   const full = position === 2
 
   function changePosition(next: SheetPosition) {
@@ -35,13 +36,13 @@ export function BottomSheet({
       startY: event.clientY,
       startHeight: sheet.current.getBoundingClientRect().height,
     }
-    setDragHeight(drag.current.startHeight)
+    onDragHeightChange(drag.current.startHeight)
   }
 
   function moveDrag(event: PointerEvent<HTMLDivElement>) {
     const current = drag.current
     if (current?.id !== event.pointerId) return
-    setDragHeight(current.startHeight + current.startY - event.clientY)
+    onDragHeightChange(current.startHeight + current.startY - event.clientY)
   }
 
   function finishDrag(event: PointerEvent<HTMLDivElement>) {
@@ -56,7 +57,7 @@ export function BottomSheet({
 
   function cancelDrag() {
     drag.current = null
-    setDragHeight(undefined)
+    onDragHeightChange(undefined)
   }
 
   function handleKey(event: KeyboardEvent<HTMLDivElement>) {
@@ -82,8 +83,6 @@ export function BottomSheet({
       ref={sheet}
       aria-labelledby="sheet-title"
       data-full={full}
-      data-dragging={dragHeight !== undefined}
-      style={dragHeight === undefined ? undefined : { '--drag-height': `${dragHeight}px` } as CSSProperties}
       onKeyDown={(event) => {
         if (full && event.key === 'Escape') changePosition(1)
       }}

@@ -2,6 +2,8 @@
   --sheet-peek: min(calc(144px + var(--safe-bottom)), 36dvh);
   --sheet-middle: 48dvh;
   --sheet-height: var(--sheet-peek);
+  --sheet-visible: clamp(var(--sheet-peek), var(--drag-height, var(--sheet-height)), 100%);
+  --sheet-transition: 280ms cubic-bezier(0.32, 0.72, 0, 1);
   position: relative;
 }
 
@@ -14,26 +16,26 @@
   height: 100%;
 }
 
-.home-content .map-canvas { bottom: var(--sheet-peek); }
-
 .home-content .maplibregl-ctrl-bottom-right {
-  bottom: max(0px, calc(var(--sheet-height) - var(--sheet-peek)));
+  right: env(safe-area-inset-right, 0px);
+  bottom: var(--sheet-visible);
+  transition: bottom var(--sheet-transition);
 }
 
 .bottom-sheet {
   position: absolute;
   inset: auto 0 0;
   z-index: 2;
-  height: clamp(var(--sheet-peek), var(--drag-height, var(--sheet-height)), 100%);
+  height: var(--sheet-visible);
   padding: 0 max(16px, env(safe-area-inset-right)) var(--safe-bottom) max(16px, env(safe-area-inset-left));
   overflow: auto;
   background: var(--background-elevated);
   border-radius: 24px 24px 0 0;
-  box-shadow: 0 -4px 24px rgb(0 0 0 / 12%);
-  transition: height 280ms cubic-bezier(0.32, 0.72, 0, 1), border-radius 280ms ease;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+  transition: height var(--sheet-transition), border-radius 280ms ease;
 }
 
-.bottom-sheet[data-dragging='true'] { transition: none; }
+.home[data-dragging='true'] :is(.bottom-sheet, .maplibregl-ctrl-bottom-right) { transition: none; }
 
 .bottom-sheet[data-full='true'] {
   padding-top: var(--safe-top);
@@ -81,5 +83,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bottom-sheet { transition: none; }
+  .bottom-sheet, .home-content .maplibregl-ctrl-bottom-right { transition: none; }
 }

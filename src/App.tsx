@@ -28,6 +28,7 @@ function App() {
   const starting = mapStatus === 'loading'
   const [category, setCategory] = useState<Category | null>(null)
   const [sheet, setSheet] = useState<SheetPosition>(0)
+  const [dragHeight, setDragHeight] = useState<number>()
   const [query, setQuery] = useState('')
   const theme = Object.fromEntries(
     Object.entries(getSemanticColors(scheme)).flatMap(([group, colors]) => (
@@ -41,7 +42,14 @@ function App() {
         <BrandTitle className="splash-brand" />
         <span className="sr-only" role="status">지도를 불러오고 있어요.</span>
       </div>
-      <main className="home" data-sheet={sheet} inert={starting} aria-hidden={starting}>
+      <main
+        className="home"
+        data-sheet={sheet}
+        data-dragging={dragHeight !== undefined}
+        style={dragHeight === undefined ? undefined : { '--drag-height': `${dragHeight}px` } as CSSProperties}
+        inert={starting}
+        aria-hidden={starting}
+      >
         <div className="home-content" inert={sheet === 2} aria-hidden={sheet === 2}>
           <header className="app-header">
             <BrandTitle />
@@ -78,7 +86,7 @@ function App() {
             <CampusMap scheme={scheme} status={mapStatus} onStatusChange={setMapStatus} />
           </div>
         </div>
-        <BottomSheet position={sheet} onPositionChange={setSheet} />
+        <BottomSheet position={sheet} onPositionChange={setSheet} onDragHeightChange={setDragHeight} />
       </main>
     </div>
   )
