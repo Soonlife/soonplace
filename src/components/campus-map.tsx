@@ -1,39 +1,44 @@
 import type { Map as MapInstance, StyleSpecification } from 'maplibre-gl'
 import { useEffect, useRef, useState } from 'react'
 
-import { toDarkMapStyle, toLightMapStyle } from '../map-style'
+import { localStyle, styleFor } from './campus-map-style'
 import type { ColorScheme } from '../constants/theme'
-import type { Place } from '../places'
-import buildings from '../assets/map/buildings.geojson?url'
-import roads from '../assets/map/roads.geojson?url'
-import campusStyle from '../assets/map/style.json'
 import 'maplibre-gl/dist/maplibre-gl.css'
 
 const remoteStyle = 'https://tiles.openfreemap.org/styles/liberty'
-const osmAttribution = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
 
-const localStyle = {
-  ...campusStyle,
-  sources: {
-    road: { type: 'geojson', data: roads, attribution: osmAttribution },
-    building: { type: 'geojson', data: buildings },
-  },
-} as StyleSpecification
+export type MapStatus = 'loading' | 'ready' | 'error'
 
-function styleFor(style: StyleSpecification, scheme: ColorScheme) {
-  return (scheme === 'dark' ? toDarkMapStyle(style) : toLightMapStyle(style)) as StyleSpecification
+async function loadStyle(signal: AbortSignal): Promise<StyleSpecification> {
+  try {
+    const response = await fetch(remoteStyle, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(4500)]),
+    })
+    if (!response.ok) return localStyle
+    return await response.json() as StyleSpecification
+  } catch {
+    return localStyle
+  }
 }
 
-export function CampusMap({ scheme, places }: { scheme: ColorScheme; places: Place[] }) {
+export function CampusMap({
+  scheme,
+  status,
+  onStatusChange,
+}: {
+  scheme: ColorScheme
+  status: MapStatus
+  onStatusChange: (status: MapStatus) => void
+}) {
   const host = useRef<HTMLDivElement>(null)
-  const [mapState, setMapState] = useState<{ map: MapInstance; library: typeof import('maplibre-gl') }>()
-  const map = mapState?.map
-  const [baseStyle, setBaseStyle] = useState(localStyle)
-  const [failed, setFailed] = useState(false)
+  const currentMap = useRef<{ instance: MapInstance; style: StyleSpecification } | null>(null)
   const latestScheme = useRef(scheme)
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     latestScheme.current = scheme
+    const current = currentMap.current
+    if (current) current.instance.setStyle(styleFor(current.style, scheme))
   }, [scheme])
 
   useEffect(() => {
@@ -41,84 +46,81 @@ export function CampusMap({ scheme, places }: { scheme: ColorScheme; places: Pla
     if (!container) return
     const request = new AbortController()
     let instance: MapInstance | undefined
+    let timer: number | undefined
+    let settled = false
 
-    void import('maplibre-gl').then((library) => {
+    function finish(result: 'ready' | 'error') {
+      if (settled || request.signal.aborted) return
+      settled = true
+      window.clearTimeout(timer)
+      onStatusChange(result)
+    }
+
+    container.dataset.mapState = 'loading'
+    void Promise.all([import('maplibre-gl'), loadStyle(request.signal)]).then(([library, style]) => {
       if (request.signal.aborted) return
-      instance = new library.Map({
+      const map = new library.Map({
         container,
-        center: [126.9327, 36.77045],
-        zoom: 16.25,
-        maxPitch: 0,
-        dragRotate: false,
-        style: styleFor(localStyle, latestScheme.current),
-        attributionControl: { compact: false },
-        locale: { 'Map.Title': '순천향대학교 주변 지도', 'Popup.Close': '닫기' },
+        center: [126.9329, 36.7701],
+        zoom: 16.3,
+        pitch: 35,
+        maxPitch: 60,
+        style: styleFor(style, latestScheme.current),
+        canvasContextAttributes: { antialias: true },
+        attributionControl: { compact: true },
+        locale: { 'Map.Title': '순천향대학교 주변 지도', 'AttributionControl.ToggleAttribution': '지도 출처' },
       })
-      setMapState({ map: instance, library })
+      instance = map
+      const current = { instance: map, style }
+      currentMap.current = current
+
+      const recover = () => {
+        if (settled) return
+        window.clearTimeout(timer)
+        if (current.style === localStyle) {
+          container.dataset.mapState = 'error'
+          finish('error')
+          return
+        }
+        current.style = localStyle
+        timer = window.setTimeout(recover, 5000)
+        map.setStyle(styleFor(localStyle, latestScheme.current))
+      }
+
+      timer = window.setTimeout(recover, 7000)
+      map.on('error', recover)
+      map.once('idle', () => {
+        if (settled) return
+        container.dataset.mapState = current.style === localStyle ? 'campus' : 'live'
+        finish('ready')
+      })
     }).catch(() => {
       if (request.signal.aborted) return
       container.replaceChildren()
-      setFailed(true)
+      container.dataset.mapState = 'error'
+      finish('error')
     })
-
-    void fetch(remoteStyle, { signal: request.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error('지도 스타일 응답 오류')
-        return response.json() as Promise<StyleSpecification>
-      })
-      .then((style) => {
-        if (!request.signal.aborted) setBaseStyle(style)
-      })
-      .catch(() => {
-        // 캠퍼스 도로와 건물 지도를 유지한다.
-      })
 
     return () => {
       request.abort()
+      window.clearTimeout(timer)
+      currentMap.current = null
       instance?.remove()
     }
-  }, [])
-
-  useEffect(() => {
-    if (!map) return
-    const container = map.getContainer()
-    container.dataset.mapState = 'loading'
-    const onReady = () => {
-      container.dataset.mapState = baseStyle === localStyle ? 'campus' : 'live'
-    }
-    const onError = () => {
-      if (baseStyle !== localStyle) setBaseStyle(localStyle)
-    }
-    map.once('idle', onReady)
-    map.on('error', onError)
-    map.setStyle(styleFor(baseStyle, scheme))
-    return () => {
-      map.off('idle', onReady)
-      map.off('error', onError)
-    }
-  }, [map, baseStyle, scheme])
-
-  useEffect(() => {
-    if (!mapState) return
-    const { map, library: { Marker, Popup } } = mapState
-    const markers = places.map((place) => {
-      const pin = document.createElement('button')
-      pin.type = 'button'
-      pin.className = 'map-pin'
-      pin.setAttribute('aria-label', place.name)
-      const popup = new Popup({ anchor: 'top', offset: 18 }).setText(place.name)
-      return new Marker({ element: pin })
-        .setLngLat(place.coordinates)
-        .setPopup(popup)
-        .addTo(map)
-    })
-    return () => markers.forEach((marker) => marker.remove())
-  }, [mapState, places])
+  }, [attempt, onStatusChange])
 
   return (
     <>
       <div className="map-canvas" ref={host} />
-      {failed && <p className="map-message" role="status">이 브라우저에서 지도를 표시할 수 없어요.</p>}
+      {status === 'error' && (
+        <div className="map-message" role="status">
+          지도를 불러오지 못했어요.
+          <button type="button" onClick={() => {
+            onStatusChange('loading')
+            setAttempt((value) => value + 1)
+          }}>다시 시도</button>
+        </div>
+      )}
     </>
   )
 }

@@ -34,6 +34,27 @@
   place-items: center;
   background: var(--background-base);
   color: var(--label-strong);
+  opacity: 1;
+}
+
+.splash[data-hidden='true'] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 280ms ease, visibility 280ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .splash[data-hidden='true'] { transition: none; }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .splash-brand { font-size: 40px; line-height: 1.2; }
@@ -103,53 +124,28 @@
 
 .map-message {
   position: absolute;
-  top: 112px;
-  left: 16px;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.map-message button {
+  min-height: 48px;
+  padding-inline: 12px;
+  color: var(--primary-default);
+  font-weight: 600;
 }
 
 .map-canvas .maplibregl-ctrl-attrib {
   background: var(--background-elevated);
   color: var(--label-neutral);
+  font-size: 11px;
+  line-height: 20px;
 }
+
+.app[data-scheme='dark'] .maplibregl-ctrl-attrib-button { filter: invert(1); }
 
 .map-canvas .maplibregl-ctrl-attrib a { color: inherit; }
-
-.map-pin {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border-radius: 50%;
-}
-
-.map-pin::before {
-  content: '';
-  width: 18px;
-  height: 18px;
-  border: 2px solid var(--background-elevated);
-  border-radius: 50%;
-  background: var(--primary-default);
-  box-shadow: 0 2px 6px rgb(17 24 39 / 30%);
-}
-
-.map-pin:hover::before, .map-pin[aria-expanded='true']::before { scale: 1.2; }
-
-.map-canvas .maplibregl-popup-content {
-  padding: 14px 52px 14px 12px;
-  border-radius: 12px;
-  font-family: 'Pretendard GOV', sans-serif;
-  font-size: 14px;
-  background: var(--background-elevated);
-  color: var(--label-normal);
-}
-
-.map-canvas .maplibregl-popup-close-button {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  font-size: 20px;
-}
-
-.map-canvas .maplibregl-popup-anchor-top .maplibregl-popup-tip {
-  border-bottom-color: var(--background-elevated);
-}
