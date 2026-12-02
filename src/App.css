@@ -149,3 +149,175 @@
 .app[data-scheme='dark'] .maplibregl-ctrl-attrib-button { filter: invert(1); }
 
 .map-canvas .maplibregl-ctrl-attrib a { color: inherit; }
+
+.search-form {
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--background-elevated);
+  box-shadow: 0 0 0 1px var(--line-neutral), 0 4px 14px rgb(17 24 39 / 12%);
+  pointer-events: auto;
+}
+
+.search-form[data-open='true'] { border-radius: 24px; }
+
+.search-form .search-box {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.search-form .search-box:focus-within { outline: 0; }
+
+.search-form:focus-within { outline: 2px solid var(--primary-default); }
+
+.suggestions {
+  margin: 0;
+  padding: 4px 0 8px;
+  list-style: none;
+  border-top: 1px solid var(--line-neutral);
+}
+
+.suggestions button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding-inline: 20px;
+  text-align: left;
+  font-size: 14px;
+  color: var(--label-neutral);
+}
+
+.suggestions button:active { background: var(--background-overlay); }
+
+.results {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  background: var(--background-base);
+  color: var(--label-normal);
+}
+
+.results-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px max(16px, env(safe-area-inset-right)) 8px max(4px, env(safe-area-inset-left));
+}
+
+.results-back {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+
+.results-search { flex: 1; min-width: 0; }
+
+.results-list {
+  flex: 1;
+  margin: 0;
+  padding: 4px max(16px, env(safe-area-inset-right)) calc(16px + var(--safe-bottom)) max(16px, env(safe-area-inset-left));
+  overflow: auto;
+  list-style: none;
+}
+
+.place-card {
+  display: flex;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-neutral);
+}
+
+.place-thumb {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--background-overlay);
+}
+
+.place-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.place-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.place-info h3 {
+  margin: 0;
+  color: var(--label-strong);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.place-meta, .place-reviews {
+  color: var(--label-neutral);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.place-reviews { margin-top: auto; color: var(--label-alternative); }
+
+.results-empty {
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--label-neutral);
+}
+
+.results-list > li:not([aria-hidden]) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 113px;
+}
+
+.place-thumb {
+  display: grid;
+  place-items: center;
+  color: var(--label-disable);
+}
+
+.suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.suggestion-name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--label-normal);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.suggestion-name mark {
+  background: none;
+  color: var(--primary-default);
+  font-weight: 700;
+}
+
+.suggestion-category {
+  flex: none;
+  color: var(--label-alternative);
+  font-size: 12px;
+}
+
+.suggestions-empty {
+  padding: 12px 20px;
+  color: var(--label-neutral);
+  font-size: 14px;
+}
