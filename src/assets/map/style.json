@@ -1,0 +1,38 @@
+{
+  "version": 8,
+  "name": "soonmap",
+  "sources": {
+    "road":     { "type": "geojson", "data": {"type":"FeatureCollection","features":[]} },
+    "building": { "type": "geojson", "data": {"type":"FeatureCollection","features":[]} }
+  },
+  "layers": [
+    { "id": "bg", "type": "background",
+      "paint": { "background-color": "#F5F1E8" } },
+
+    { "id": "road-casing", "type": "line", "source": "road",
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": {
+        "line-color": "#9A9A9A",
+        "line-width": ["interpolate",["linear"],["zoom"], 14, 2, 18, 8]
+      } },
+    { "id": "road", "type": "line", "source": "road",
+      "layout": { "line-cap": "round", "line-join": "round" },
+      "paint": {
+        "line-color": "#FFFFFF",
+        "line-width": ["interpolate",["linear"],["zoom"], 14, 1, 18, 6]
+      } },
+    { "id": "footway", "type": "line", "source": "road",
+      "filter": ["in", ["get","highway"], ["literal",["footway","path","steps","pedestrian"]]],
+      "paint": {
+        "line-color": "#B89A7A",
+        "line-width": 1.2,
+        "line-dasharray": [2, 2]
+      } },
+
+    { "id": "building-fill", "type": "fill", "source": "building",
+      "paint": {
+        "fill-color": "#D9C9A8",
+        "fill-outline-color": "#7A6A4A"
+      } }
+  ]
+}
