@@ -1,6 +1,7 @@
 import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 
-import { searchPlaces, type Place } from '../data/places'
+import { searchPlaces, type Category, type Place } from '../data/places'
+import { CategoryChips } from './ui'
 
 export function SearchIcon() {
   return (
@@ -65,14 +66,19 @@ const PlaceCard = memo(function PlaceCard({ place }: { place: Place }) {
 export function SearchResults({
   query,
   onQueryChange,
+  category,
+  onCategoryChange,
   onBack,
 }: {
   query: string
   onQueryChange: (query: string) => void
+  category: Category | null
+  onCategoryChange: (category: Category | null) => void
   onBack: () => void
 }) {
   const deferredQuery = useDeferredValue(query)
-  const results = useMemo(() => searchPlaces(deferredQuery), [deferredQuery])
+  const results = useMemo(() => searchPlaces(deferredQuery, category), [deferredQuery, category])
+  const keyword = deferredQuery.trim()
   const [paging, setPaging] = useState({ results, limit: pageSize })
   if (paging.results !== results) setPaging({ results, limit: pageSize })
   const limit = paging.limit
@@ -110,6 +116,7 @@ export function SearchResults({
           />
         </label>
       </header>
+      <CategoryChips className="results-filters" value={category} onChange={onCategoryChange} />
       <p className="sr-only" role="status">{results.length}개의 가게</p>
       {results.length ? (
         <ul className="results-list">
@@ -117,7 +124,9 @@ export function SearchResults({
           {hasMore && <li ref={sentinel} aria-hidden="true" />}
         </ul>
       ) : (
-        <p className="results-empty">‘{deferredQuery.trim()}’에 대한 가게가 없어요.</p>
+        <p className="results-empty">
+          {keyword && `‘${keyword}’에 대한 `}{category ? `${category} 가게` : '가게'}가 없어요.
+        </p>
       )}
     </section>
   )

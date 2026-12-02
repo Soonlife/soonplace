@@ -3,14 +3,11 @@ import { useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { BottomSheet, type SheetPosition } from './components/bottom-sheet'
 import { CampusMap, type MapStatus } from './components/campus-map'
 import { SearchIcon, SearchResults } from './components/search-results'
-import { searchPlaces, suggestions, suggestPlaces } from './data/places'
-import { BrandTitle, Chip } from './components/ui'
+import { suggestions, suggestPlaces, type Category } from './data/places'
+import { BrandTitle, CategoryChips } from './components/ui'
 import { getSemanticColors } from './constants/theme'
 import './App.css'
 import './sheet.css'
-
-const categories = ['한식', '분식', '카페', '편의점'] as const
-type Category = (typeof categories)[number]
 
 const colorPreference = '(prefers-color-scheme: dark)'
 
@@ -46,7 +43,7 @@ function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [showResults, setShowResults] = useState(false)
 
-  const matches = suggestPlaces(query)
+  const matches = suggestPlaces(query, category)
   const typing = query.trim() !== ''
 
   function submitSearch(value: string) {
@@ -54,6 +51,12 @@ function App() {
     setSearchOpen(false)
     setShowResults(true)
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  }
+
+  /** 지도에서 테마를 고르면 해당 테마의 가게 목록을 바로 보여준다. */
+  function selectCategory(next: Category | null) {
+    setCategory(next)
+    if (next) setShowResults(true)
   }
   const theme = Object.fromEntries(
     Object.entries(getSemanticColors(scheme)).flatMap(([group, colors]) => (
@@ -132,20 +135,8 @@ function App() {
                 </form>
               </div>
               {!searchOpen && (
-                <div className="map-filters" role="group" aria-label="가게 카테고리">
-                  {categories.map((name) => (
-                    <Chip
-                      key={name}
-                      label={name}
-                      active={category === name}
-                      onClick={() => setCategory((current) => current === name ? null : name)}
-                    />
-                  ))}
-                </div>
+                <CategoryChips className="map-filters" value={category} onChange={selectCategory} />
               )}
-              <p className="search-status" role="status">
-                {!searchOpen && (query.trim() || category) && !searchPlaces(`${query} ${category ?? ''}`).length ? '등록된 가게가 없어요.' : ''}
-              </p>
             </div>
             <CampusMap scheme={scheme} status={mapStatus} onStatusChange={setMapStatus} />
           </div>
@@ -153,7 +144,13 @@ function App() {
         <BottomSheet position={sheet} onPositionChange={setSheet} onDragHeightChange={setDragHeight} />
       </main>
       {showResults && (
-        <SearchResults query={query} onQueryChange={setQuery} onBack={() => setShowResults(false)} />
+        <SearchResults
+          query={query}
+          onQueryChange={setQuery}
+          category={category}
+          onCategoryChange={setCategory}
+          onBack={() => setShowResults(false)}
+        />
       )}
     </div>
   )
