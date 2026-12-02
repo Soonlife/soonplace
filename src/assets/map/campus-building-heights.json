@@ -1,0 +1,550 @@
+{
+  "dataset": "Soonchunhyang University Asan campus 3D approximate building heights",
+  "verified_on": "2026-10-14",
+  "height_unit": "m",
+  "scope": "30 facilities in university's official campus map",
+  "method": "ROUND(above_ground_floors * assumed_floor_height + roof_allowance)",
+  "measurements": "heuristic estimates, NOT official measured heights",
+  "buildings": [
+    {
+      "building_code": "A01",
+      "name_ko": "인간사랑관 (구 인문과학관)",
+      "type": "강의·행정",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 20,
+      "peak_height_m": 20,
+      "average_floor_height_assumption_m": 3.7,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "5층 건물. 최신 명칭은 인간사랑관.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "A02",
+      "name_ko": "향설도서관",
+      "type": "도서관",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 21,
+      "peak_height_m": 21,
+      "average_floor_height_assumption_m": 3.9,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "동아홀 등 공간 때문에 일반 강의동보다 높은 층고 가정.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "★",
+      "name_ko": "대학본관",
+      "type": "행정",
+      "floors_above_ground": 3,
+      "floors_below_ground": 1,
+      "recommended_height_m": 13,
+      "peak_height_m": 13,
+      "average_floor_height_assumption_m": 3.8,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 3층",
+      "note": "3층 행정동.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C03",
+      "name_ko": "공학관",
+      "type": "강의·연구",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 21,
+      "peak_height_m": 21,
+      "average_floor_height_assumption_m": 3.8,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "대형 실습실을 고려해 평균 층고 3.8m 가정.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C04",
+      "name_ko": "전기실 (변전실)",
+      "type": "설비",
+      "floors_above_ground": 1,
+      "floors_below_ground": null,
+      "recommended_height_m": 4,
+      "peak_height_m": 4,
+      "average_floor_height_assumption_m": 3.5,
+      "roof_allowance_m": 0.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "층수 확인 불가 (1층 가정)",
+      "note": "공식 맵에 포함. 단층 건물로 임시 모델링 권장; 별도 현장 확인.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C05",
+      "name_ko": "향설생활관 1관",
+      "type": "생활관",
+      "floors_above_ground": 8,
+      "floors_below_ground": 2,
+      "recommended_height_m": 26,
+      "peak_height_m": 26,
+      "average_floor_height_assumption_m": 3.1,
+      "roof_allowance_m": 0.8,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 8층",
+      "note": "A/B동. 경사지에 위치, 저지대에 지하 2개 층이 드러나면 외관 높이는 최대 약 32m.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C06",
+      "name_ko": "유니토피아관",
+      "type": "강의·연구",
+      "floors_above_ground": 12,
+      "floors_below_ground": 2,
+      "recommended_height_m": 46,
+      "peak_height_m": 46,
+      "average_floor_height_assumption_m": 3.7,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 12층",
+      "note": "1층·3층 출입구 존재. 경사 지형으로 진입면별 높이 차이 큼.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C07",
+      "name_ko": "산학협력관",
+      "type": "강의·연구",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 20,
+      "peak_height_m": 20,
+      "average_floor_height_assumption_m": 3.6,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "산학협력 공간 및 연구실.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C08",
+      "name_ko": "지역혁신관",
+      "type": "연구",
+      "floors_above_ground": 3,
+      "floors_below_ground": 1,
+      "recommended_height_m": 12,
+      "peak_height_m": 12,
+      "average_floor_height_assumption_m": 3.7,
+      "roof_allowance_m": 1.0,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 3층",
+      "note": "BRIX관과 별개 건물.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C09",
+      "name_ko": "BRIX관",
+      "type": "연구",
+      "floors_above_ground": 5,
+      "floors_below_ground": null,
+      "recommended_height_m": 20,
+      "peak_height_m": 20,
+      "average_floor_height_assumption_m": 3.6,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "지역혁신관과 별도로 모델링.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C10",
+      "name_ko": "학예관",
+      "type": "강의·예술",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 21,
+      "peak_height_m": 21,
+      "average_floor_height_assumption_m": 3.8,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "실습·공연 관련 공간을 고려해 다소 높은 층고.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C11",
+      "name_ko": "멀티미디어관",
+      "type": "강의·연구",
+      "floors_above_ground": 6,
+      "floors_below_ground": 1,
+      "recommended_height_m": 23,
+      "peak_height_m": 23,
+      "average_floor_height_assumption_m": 3.6,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "학교 연구실 주소로 6층 확인",
+      "note": "비공식 규모란에는 지상 3층으로 모순 표기되나, 층별 안내와 2026 연구실 주소가 6층을 확인함.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://ipl.sch.ac.kr/notice-detail.html?id=7"
+      ]
+    },
+    {
+      "building_code": "C12",
+      "name_ko": "앙뜨레프레너관",
+      "type": "창업·연구",
+      "floors_above_ground": 5,
+      "floors_below_ground": null,
+      "recommended_height_m": 19,
+      "peak_height_m": 19,
+      "average_floor_height_assumption_m": 3.5,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "경사면에 따라 일부 면에서는 보이는 층수가 적을 수 있음.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C13",
+      "name_ko": "향설생활관 3관",
+      "type": "생활관",
+      "floors_above_ground": 6,
+      "floors_below_ground": 1,
+      "recommended_height_m": 19,
+      "peak_height_m": 19,
+      "average_floor_height_assumption_m": 3.1,
+      "roof_allowance_m": 0.8,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 6층",
+      "note": "A/B동. 경사면 지하층 노출 여부 확인 필요.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C14",
+      "name_ko": "글로벌빌리지",
+      "type": "생활관",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 16,
+      "peak_height_m": 16,
+      "average_floor_height_assumption_m": 3.1,
+      "roof_allowance_m": 0.8,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "A/B/C/D관 연결 구조. 동별 지붕 차이 현장 확인.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "C15",
+      "name_ko": "향설생활관 2관",
+      "type": "생활관",
+      "floors_above_ground": 8,
+      "floors_below_ground": 1,
+      "recommended_height_m": 26,
+      "peak_height_m": 26,
+      "average_floor_height_assumption_m": 3.1,
+      "roof_allowance_m": 0.8,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 8층",
+      "note": "A/B/C동. 저지대에서 지하층 일부 노출 가능.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B16",
+      "name_ko": "학성사 3",
+      "type": "생활관",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 16,
+      "peak_height_m": 16,
+      "average_floor_height_assumption_m": 3.1,
+      "roof_allowance_m": 0.8,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "학교 공식 지도 코드 B16.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B17",
+      "name_ko": "학성사 2",
+      "type": "생활관",
+      "floors_above_ground": 3,
+      "floors_below_ground": 1,
+      "recommended_height_m": 10,
+      "peak_height_m": 10,
+      "average_floor_height_assumption_m": 3.1,
+      "roof_allowance_m": 0.8,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 3층",
+      "note": "학교 공식 지도 코드 B17.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B18",
+      "name_ko": "학성사 1",
+      "type": "생활관",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 16,
+      "peak_height_m": 16,
+      "average_floor_height_assumption_m": 3.1,
+      "roof_allowance_m": 0.8,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "학교 공식 지도 코드 B18.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B19",
+      "name_ko": "SCH미디어랩스관",
+      "type": "강의·연구",
+      "floors_above_ground": 7,
+      "floors_below_ground": null,
+      "recommended_height_m": 27,
+      "peak_height_m": 27,
+      "average_floor_height_assumption_m": 3.7,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 7층",
+      "note": "7층 강의·연구동.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B20",
+      "name_ko": "의료과학관",
+      "type": "강의·연구",
+      "floors_above_ground": 7,
+      "floors_below_ground": 1,
+      "recommended_height_m": 27,
+      "peak_height_m": 27,
+      "average_floor_height_assumption_m": 3.7,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 7층",
+      "note": "증축 이력 있어 단일 직육면체로 표현 시 유의.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B21",
+      "name_ko": "한마루관",
+      "type": "식당",
+      "floors_above_ground": 2,
+      "floors_below_ground": null,
+      "recommended_height_m": 9,
+      "peak_height_m": 9,
+      "average_floor_height_assumption_m": 3.8,
+      "roof_allowance_m": 1.2,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 2층",
+      "note": "교직원식당. 일반 주거동보다 높은 층고 가정.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B22",
+      "name_ko": "교육과학관",
+      "type": "강의·연구",
+      "floors_above_ground": 5,
+      "floors_below_ground": null,
+      "recommended_height_m": 19,
+      "peak_height_m": 23,
+      "average_floor_height_assumption_m": 3.5,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 4,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "시계탑은 본체 높이와 따로 모델링. 돌출부 +4m는 임의값.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B23",
+      "name_ko": "글로벌교육관 (구 국제교류관)",
+      "type": "강의·교류",
+      "floors_above_ground": 3,
+      "floors_below_ground": null,
+      "recommended_height_m": 12,
+      "peak_height_m": 12,
+      "average_floor_height_assumption_m": 3.5,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 3층",
+      "note": "공식 2026 캠퍼스 맵 명칭은 글로벌교육관; 이전 지도에는 국제교류관.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B24",
+      "name_ko": "I'Design관",
+      "type": "강의·산학",
+      "floors_above_ground": 5,
+      "floors_below_ground": null,
+      "recommended_height_m": 19,
+      "peak_height_m": 19,
+      "average_floor_height_assumption_m": 3.5,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 증축 후 5층",
+      "note": "과거 3층, 증축 후 5층.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B25",
+      "name_ko": "학생회관",
+      "type": "학생복지",
+      "floors_above_ground": 4,
+      "floors_below_ground": 1,
+      "recommended_height_m": 16,
+      "peak_height_m": 16,
+      "average_floor_height_assumption_m": 3.5,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 4층",
+      "note": "구관/신관 두 구역은 외벽 형상 차이.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B26",
+      "name_ko": "자연과학관",
+      "type": "강의·연구",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 19,
+      "peak_height_m": 19,
+      "average_floor_height_assumption_m": 3.5,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "장방형 긴 건물, 높이는 평균층고 기준.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B27",
+      "name_ko": "체육관 (실내)",
+      "type": "체육·강의",
+      "floors_above_ground": 5,
+      "floors_below_ground": 1,
+      "recommended_height_m": 23,
+      "peak_height_m": 23,
+      "average_floor_height_assumption_m": 4.1,
+      "roof_allowance_m": 2.0,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 5층",
+      "note": "대공간·체육관 지붕을 고려해 일반 강의동보다 높은 높이 추정.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B28",
+      "name_ko": "학군단",
+      "type": "군사교육",
+      "floors_above_ground": 3,
+      "floors_below_ground": null,
+      "recommended_height_m": 12,
+      "peak_height_m": 12,
+      "average_floor_height_assumption_m": 3.5,
+      "roof_allowance_m": 1.5,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 3층",
+      "note": "캠퍼스 공식 코드 B28.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    },
+    {
+      "building_code": "B29",
+      "name_ko": "운동부 생활관",
+      "type": "생활관",
+      "floors_above_ground": 1,
+      "floors_below_ground": null,
+      "recommended_height_m": 4,
+      "peak_height_m": 4,
+      "average_floor_height_assumption_m": 3.2,
+      "roof_allowance_m": 0.8,
+      "extra_rooftop_structure_m": 0,
+      "floor_data_quality": "비공식 자료 1층",
+      "note": "1층 건물.",
+      "sources": [
+        "https://home.sch.ac.kr/sch/01/011001.jsp",
+        "https://www.namu.moe/w/%EC%88%9C%EC%B2%9C%ED%96%A5%EB%8C%80%ED%95%99%EA%B5%90/%EC%BA%A0%ED%8D%BC%EC%8A%A4"
+      ]
+    }
+  ]
+}

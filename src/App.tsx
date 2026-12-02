@@ -1,121 +1,94 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { useState, useSyncExternalStore, type CSSProperties } from 'react'
+
+import { BottomSheet, type SheetPosition } from './components/bottom-sheet'
+import { CampusMap, type MapStatus } from './components/campus-map'
+import { BrandTitle, Chip } from './components/ui'
+import { getSemanticColors } from './constants/theme'
 import './App.css'
+import './sheet.css'
+
+const categories = ['한식', '분식', '카페', '편의점'] as const
+type Category = (typeof categories)[number]
+
+const colorPreference = '(prefers-color-scheme: dark)'
+
+function subscribeToScheme(onChange: () => void) {
+  const media = window.matchMedia(colorPreference)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+function getScheme() {
+  return window.matchMedia(colorPreference).matches ? 'dark' : 'light'
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const scheme = useSyncExternalStore(subscribeToScheme, getScheme)
+  const [mapStatus, setMapStatus] = useState<MapStatus>('loading')
+  const starting = mapStatus === 'loading'
+  const [category, setCategory] = useState<Category | null>(null)
+  const [sheet, setSheet] = useState<SheetPosition>(0)
+  const [dragHeight, setDragHeight] = useState<number>()
+  const [query, setQuery] = useState('')
+  const theme = Object.fromEntries(
+    Object.entries(getSemanticColors(scheme)).flatMap(([group, colors]) => (
+      Object.entries(colors).map(([name, value]) => [`--${group}-${name}`, value])
+    )),
+  ) as CSSProperties
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
+    <div className="app" data-scheme={scheme} style={theme}>
+      <div className="splash" data-hidden={!starting} aria-hidden={!starting}>
+        <BrandTitle className="splash-brand" />
+        <span className="sr-only" role="status">지도를 불러오고 있어요.</span>
+      </div>
+      <main
+        className="home"
+        data-sheet={sheet}
+        data-dragging={dragHeight !== undefined}
+        style={dragHeight === undefined ? undefined : { '--drag-height': `${dragHeight}px` } as CSSProperties}
+        inert={starting}
+        aria-hidden={starting}
+      >
+        <div className="home-content" inert={sheet === 2} aria-hidden={sheet === 2}>
+          <header className="app-header">
+            <BrandTitle />
+          </header>
+          <div className="map-area">
+            <div className="map-tools">
+              <label className="search-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <circle cx="10.5" cy="10.5" r="6.5" />
+                  <path d="m16 16 4 4" />
                 </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+                <input
+                  type="search"
+                  aria-label="가게 검색"
+                  placeholder="가게 검색"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </label>
+              <div className="map-filters" role="group" aria-label="가게 카테고리">
+                {categories.map((name) => (
+                  <Chip
+                    key={name}
+                    label={name}
+                    active={category === name}
+                    onClick={() => setCategory((current) => current === name ? null : name)}
+                  />
+                ))}
+              </div>
+              <p className="search-status" role="status">
+                {query.trim() || category ? '등록된 가게가 없어요.' : ''}
+              </p>
+            </div>
+            <CampusMap scheme={scheme} status={mapStatus} onStatusChange={setMapStatus} />
+          </div>
         </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <BottomSheet position={sheet} onPositionChange={setSheet} onDragHeightChange={setDragHeight} />
+      </main>
+    </div>
   )
 }
 
