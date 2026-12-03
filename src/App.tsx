@@ -1,9 +1,10 @@
-import { useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
 
 import { BottomSheet, type SheetPosition } from './components/bottom-sheet'
 import { CampusMap, type MapStatus } from './components/campus-map'
+import { PlaceCard } from './components/place-card'
 import { SearchIcon, SearchResults } from './components/search-results'
-import { suggestions, suggestPlaces, type Category } from './data/places'
+import { searchPlaces, suggestions, suggestPlaces, type Category } from './data/places'
 import { BrandTitle, CategoryChips } from './components/ui'
 import { getSemanticColors } from './constants/theme'
 import './App.css'
@@ -43,6 +44,7 @@ function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [showResults, setShowResults] = useState(false)
 
+  const themedPlaces = useMemo(() => category ? searchPlaces('', category) : [], [category])
   const matches = suggestPlaces(query, category)
   const typing = query.trim() !== ''
 
@@ -53,10 +55,10 @@ function App() {
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   }
 
-  /** 지도에서 테마를 고르면 해당 테마의 가게 목록을 바로 보여준다. */
+  /** 지도에서 테마를 고르면 지도에 마커를 찍고 바텀 시트를 올려 목록을 보여준다. */
   function selectCategory(next: Category | null) {
     setCategory(next)
-    if (next) setShowResults(true)
+    setSheet(next ? 1 : 0)
   }
   const theme = Object.fromEntries(
     Object.entries(getSemanticColors(scheme)).flatMap(([group, colors]) => (
@@ -138,10 +140,25 @@ function App() {
                 <CategoryChips className="map-filters" value={category} onChange={selectCategory} />
               )}
             </div>
-            <CampusMap scheme={scheme} status={mapStatus} onStatusChange={setMapStatus} />
+            <CampusMap scheme={scheme} status={mapStatus} onStatusChange={setMapStatus} places={themedPlaces} />
           </div>
         </div>
-        <BottomSheet position={sheet} onPositionChange={setSheet} onDragHeightChange={setDragHeight} />
+        <BottomSheet
+          title={category ? `${category} ${themedPlaces.length}곳` : '바텀 시트 영역'}
+          position={sheet}
+          onPositionChange={setSheet}
+          onDragHeightChange={setDragHeight}
+        >
+          {category && (
+            themedPlaces.length ? (
+              <ul className="sheet-list" aria-label={`${category} 가게 목록`}>
+                {themedPlaces.map((place) => <PlaceCard key={place.id} place={place} />)}
+              </ul>
+            ) : (
+              <p className="sheet-empty">{category} 가게가 없어요.</p>
+            )
+          )}
+        </BottomSheet>
       </main>
       {showResults && (
         <SearchResults

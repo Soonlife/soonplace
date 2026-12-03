@@ -82,6 +82,23 @@
   letter-spacing: -1px;
 }
 
+.sheet-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sheet-list > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 113px;
+}
+
+.sheet-empty {
+  padding: 32px 0;
+  text-align: center;
+  color: var(--label-neutral);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .bottom-sheet, .home-content .maplibregl-ctrl-bottom-right { transition: none; }
 }
