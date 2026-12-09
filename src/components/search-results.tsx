@@ -1,6 +1,8 @@
-import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 
-import { searchPlaces, type Place } from '../data/places'
+import { searchPlaces, type Category } from '../data/places'
+import { PlaceCard } from './place-card'
+import { CategoryChips } from './ui'
 
 export function SearchIcon() {
   return (
@@ -13,66 +15,22 @@ export function SearchIcon() {
 
 const pageSize = 20
 
-function PlaceThumb({ images = [] }: { images?: string[] }) {
-  const [failed, setFailed] = useState(0)
-  const src = images[failed]
-  return (
-    <div className="place-thumb">
-      {src ? (
-        <img
-          key={src}
-          src={src}
-          alt=""
-          width="88"
-          height="88"
-          loading="lazy"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          onError={() => setFailed((value) => value + 1)}
-        />
-      ) : (
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M4 3v8a2 2 0 0 0 2 2v8M8 3v8M6 3v6M16 21V3c-2.2 1.2-3.5 3.8-3.5 7 0 2 1 3 3.5 3" />
-        </svg>
-      )}
-    </div>
-  )
-}
-
-const PlaceCard = memo(function PlaceCard({ place }: { place: Place }) {
-  const hours = place.holiday
-    ?? (place.openTime && `영업 시작 ${place.openTime}`)
-    ?? (place.closeTime && `영업 종료 ${place.closeTime}`)
-    ?? (place.lastOrderTime && `라스트오더 ${place.lastOrderTime}`)
-  const meta = [place.category.split(',').slice(0, 2).join(', '), hours].filter(Boolean).join(' · ')
-  return (
-    <li>
-      <article className="place-card">
-        <PlaceThumb images={place.images} />
-        <div className="place-info">
-          <h3>{place.name}</h3>
-          <p className="place-meta">{meta}</p>
-          <p className="place-reviews">
-            리뷰 {Number(place.visitorReviewCount).toLocaleString()}
-            {Number(place.blogCafeReviewCount) > 0 && ` · 블로그 ${Number(place.blogCafeReviewCount).toLocaleString()}`}
-          </p>
-        </div>
-      </article>
-    </li>
-  )
-})
-
 export function SearchResults({
   query,
   onQueryChange,
+  category,
+  onCategoryChange,
   onBack,
 }: {
   query: string
   onQueryChange: (query: string) => void
+  category: Category | null
+  onCategoryChange: (category: Category | null) => void
   onBack: () => void
 }) {
   const deferredQuery = useDeferredValue(query)
-  const results = useMemo(() => searchPlaces(deferredQuery), [deferredQuery])
+  const results = useMemo(() => searchPlaces(deferredQuery, category), [deferredQuery, category])
+  const keyword = deferredQuery.trim()
   const [paging, setPaging] = useState({ results, limit: pageSize })
   if (paging.results !== results) setPaging({ results, limit: pageSize })
   const limit = paging.limit
@@ -110,6 +68,7 @@ export function SearchResults({
           />
         </label>
       </header>
+      <CategoryChips className="results-filters" value={category} onChange={onCategoryChange} />
       <p className="sr-only" role="status">{results.length}개의 가게</p>
       {results.length ? (
         <ul className="results-list">
@@ -117,7 +76,9 @@ export function SearchResults({
           {hasMore && <li ref={sentinel} aria-hidden="true" />}
         </ul>
       ) : (
-        <p className="results-empty">‘{deferredQuery.trim()}’에 대한 가게가 없어요.</p>
+        <p className="results-empty">
+          {keyword && `‘${keyword}’에 대한 `}{category ? `${category} 가게` : '가게'}가 없어요.
+        </p>
       )}
     </section>
   )
