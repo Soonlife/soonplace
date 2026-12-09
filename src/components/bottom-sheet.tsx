@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { useRef, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react'
 
 export type SheetPosition = 0 | 1 | 2
 
@@ -10,10 +10,14 @@ function adjacentPosition(position: SheetPosition, direction: number) {
 }
 
 export function BottomSheet({
+  title,
+  children,
   position,
   onPositionChange,
   onDragHeightChange,
 }: {
+  title: string
+  children?: ReactNode
   position: SheetPosition
   onPositionChange: (position: SheetPosition) => void
   onDragHeightChange: (height: number | undefined) => void
@@ -116,7 +120,8 @@ export function BottomSheet({
           <span aria-hidden="true" />
         </div>
       </div>
-      <h2 id="sheet-title">바텀 시트 영역</h2>
+      <h2 id="sheet-title">{title}</h2>
+      {children}
     </section>
   )
 }
