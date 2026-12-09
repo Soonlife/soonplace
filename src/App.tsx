@@ -1,10 +1,11 @@
-import { useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useCallback, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
 
 import { BottomSheet, type SheetPosition } from './components/bottom-sheet'
 import { CampusMap, type MapStatus } from './components/campus-map'
 import { PlaceCard } from './components/place-card'
 import { SearchIcon, SearchResults } from './components/search-results'
-import { recommendedPlaces, searchPlaces, suggestions, suggestPlaces, type Category } from './data/places'
+import { allPlaces, recommendedPlaces, searchPlaces, suggestions, suggestPlaces, type Category, type Place } from './data/places'
+import StoreDetail from './pages/StoreDetail'
 import { BrandTitle, CategoryChips } from './components/ui'
 import { getSemanticColors } from './constants/theme'
 import './App.css'
@@ -43,8 +44,15 @@ function App() {
   const [query, setQuery] = useState('')
   const [searchOpen, setSearchOpen] = useState(false)
   const [showResults, setShowResults] = useState(false)
+  const [selected, setSelected] = useState<Place | null>(null)
+  const [closingDetail, setClosingDetail] = useState(false)
 
   const themedPlaces = useMemo(() => category ? searchPlaces('', category) : [], [category])
+  const mapPlaces = useMemo(() => {
+    if (closingDetail) return []
+    if (!selected || themedPlaces.some((place) => place.id === selected.id)) return themedPlaces
+    return [...themedPlaces, selected]
+  }, [closingDetail, themedPlaces, selected])
   const matches = suggestPlaces(query, category)
   const typing = query.trim() !== ''
 
@@ -60,6 +68,32 @@ function App() {
     setCategory(next)
     setSheet(next ? 1 : 0)
   }
+
+  function openPlace(place: Place) {
+    setClosingDetail(false)
+    setSelected(place)
+    setSearchOpen(false)
+    setShowResults(false)
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+  }
+
+  function openPlaceById(id: string) {
+    const place = allPlaces.find((item) => item.id === id)
+    if (place) openPlace(place)
+  }
+
+  const beginClose = useCallback(() => {
+    setClosingDetail(true)
+    setCategory(null)
+    setSheet(0)
+    setShowResults(false)
+    setSearchOpen(false)
+  }, [])
+
+  const finishClose = useCallback(() => {
+    setSelected(null)
+    setClosingDetail(false)
+  }, [])
   const theme = Object.fromEntries(
     Object.entries(getSemanticColors(scheme)).flatMap(([group, colors]) => (
       Object.entries(colors).map(([name, value]) => [`--${group}-${name}`, value])
@@ -75,19 +109,31 @@ function App() {
       <main
         className="home"
         data-sheet={sheet}
+        data-detail={selected !== null && !closingDetail}
         data-dragging={dragHeight !== undefined}
         style={dragHeight === undefined ? undefined : { '--drag-height': `${dragHeight}px` } as CSSProperties}
         inert={starting || showResults}
         aria-hidden={starting}
       >
         <div className="home-content" inert={sheet === 2} aria-hidden={sheet === 2}>
-          <header className="app-header">
-            <BrandTitle />
-          </header>
           <div className="map-area">
+            <CampusMap
+              scheme={scheme}
+              status={mapStatus}
+              onStatusChange={setMapStatus}
+              places={mapPlaces}
+              focus={closingDetail ? null : selected}
+              onPlaceSelect={openPlaceById}
+            />
+          </div>
+          <div className="map-chrome">
+            <header className="app-header">
+              <BrandTitle />
+            </header>
             <div className="map-tools">
               <div
                 className="search-wrap"
+                onPointerDown={() => setSearchOpen(true)}
                 onFocus={() => setSearchOpen(true)}
                 onBlur={(event) => {
                   if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false)
@@ -125,7 +171,7 @@ function App() {
                       ))}
                       {typing && matches.map((place) => (
                         <li key={place.id}>
-                          <button type="button" onClick={() => submitSearch(place.name)}>
+                          <button type="button" onClick={() => openPlace(place)}>
                             <Highlight text={place.name} keyword={query.trim()} />
                             <span className="suggestion-category">{place.category.split(',')[0]}</span>
                           </button>
@@ -140,7 +186,6 @@ function App() {
                 <CategoryChips className="map-filters" value={category} onChange={selectCategory} />
               )}
             </div>
-            <CampusMap scheme={scheme} status={mapStatus} onStatusChange={setMapStatus} places={themedPlaces} />
           </div>
         </div>
         <BottomSheet
@@ -153,7 +198,9 @@ function App() {
             <p className="sheet-empty">{category} 가게가 없어요.</p>
           ) : (
             <ul className="sheet-list" aria-label={category ? `${category} 가게 목록` : '추천 업체 목록'}>
-              {(category ? themedPlaces : recommendedPlaces).map((place) => <PlaceCard key={place.id} place={place} />)}
+              {(category ? themedPlaces : recommendedPlaces).map((place) => (
+                <PlaceCard key={place.id} place={place} onSelect={openPlace} />
+              ))}
             </ul>
           )}
         </BottomSheet>
@@ -165,7 +212,11 @@ function App() {
           category={category}
           onCategoryChange={setCategory}
           onBack={() => setShowResults(false)}
+          onSelect={openPlace}
         />
+      )}
+      {selected && (
+        <StoreDetail key={selected.id} place={selected} closing={closingDetail} onClose={beginClose} onClosed={finishClose} />
       )}
     </div>
   )

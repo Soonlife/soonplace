@@ -29,7 +29,13 @@ function PlaceThumb({ images = [] }: { images?: string[] }) {
 }
 
 /** 검색 결과·바텀 시트 목록에서 함께 쓰는 가게 카드 */
-export const PlaceCard = memo(function PlaceCard({ place }: { place: Place }) {
+export const PlaceCard = memo(function PlaceCard({
+  place,
+  onSelect,
+}: {
+  place: Place
+  onSelect: (place: Place) => void
+}) {
   const hours = place.holiday
     ?? (place.openTime && `영업 시작 ${place.openTime}`)
     ?? (place.closeTime && `영업 종료 ${place.closeTime}`)
@@ -37,7 +43,7 @@ export const PlaceCard = memo(function PlaceCard({ place }: { place: Place }) {
   const meta = [place.category.split(',').slice(0, 2).join(', '), hours].filter(Boolean).join(' · ')
   return (
     <li>
-      <article className="place-card">
+      <button type="button" className="place-card" onClick={() => onSelect(place)}>
         <PlaceThumb images={place.images} />
         <div className="place-info">
           <h3>{place.name}</h3>
@@ -47,7 +53,7 @@ export const PlaceCard = memo(function PlaceCard({ place }: { place: Place }) {
             {Number(place.blogCafeReviewCount) > 0 && ` · 블로그 ${Number(place.blogCafeReviewCount).toLocaleString()}`}
           </p>
         </div>
-      </article>
+      </button>
     </li>
   )
 })

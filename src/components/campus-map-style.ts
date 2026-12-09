@@ -1,5 +1,4 @@
 import type {
-  CircleLayerSpecification,
   FillExtrusionLayerSpecification,
   GeoJSONSourceSpecification,
   StyleSpecification,
@@ -10,8 +9,7 @@ import roads from '../assets/map/roads.geojson?raw'
 import campusStyle from '../assets/map/style.json'
 import campusHeights from '../assets/map/campus-building-heights.json'
 import { toDarkMapStyle, toLightMapStyle } from '../map-style'
-import { getSemanticColors, type ColorScheme } from '../constants/theme'
-import type { Place } from '../data/places'
+import { type ColorScheme } from '../constants/theme'
 
 const osmAttribution = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'
 
@@ -77,47 +75,10 @@ export const localStyle = {
   },
 } as StyleSpecification
 
-export const placeSourceId = 'places'
-
-export function placeFeatures(places: Place[]): Features {
-  return {
-    type: 'FeatureCollection',
-    features: places.flatMap((place) => (
-      place.x === undefined || place.y === undefined ? [] : [{
-        type: 'Feature' as const,
-        id: Number(place.id),
-        geometry: { type: 'Point' as const, coordinates: [place.x, place.y] },
-        properties: { id: place.id, name: place.name },
-      }]
-    )),
-  }
-}
-
-/** 가게 마커. 테마 색 변환을 거치지 않도록 지도 색 변환 뒤에 덧붙인다. */
-function placeLayer(scheme: ColorScheme): CircleLayerSpecification {
-  const colors = getSemanticColors(scheme)
-  return {
-    id: 'place-marker',
-    type: 'circle',
-    source: placeSourceId,
-    paint: {
-      'circle-color': colors.primary.default,
-      'circle-radius': ['interpolate', ['linear'], ['zoom'], 12, 4, 16, 7, 18, 9],
-      'circle-stroke-color': colors.background.elevated,
-      'circle-stroke-width': 2,
-    },
-  }
-}
-
-export function styleFor(base: StyleSpecification, scheme: ColorScheme, places: Features) {
+export function styleFor(base: StyleSpecification, scheme: ColorScheme) {
   const labelIndex = base.layers.findIndex((layer) => layer.type === 'symbol')
   const layers = base.layers.slice()
   layers.splice(labelIndex === -1 ? layers.length : labelIndex, 0, buildingLayer)
   const style = { ...base, layers, sources: { ...base.sources, 'campus-building': buildingSource } }
-  const themed = (scheme === 'dark' ? toDarkMapStyle(style) : toLightMapStyle(style)) as StyleSpecification
-  return {
-    ...themed,
-    sources: { ...themed.sources, [placeSourceId]: { type: 'geojson', data: places } },
-    layers: [...themed.layers, placeLayer(scheme)],
-  } as StyleSpecification
+  return (scheme === 'dark' ? toDarkMapStyle(style) : toLightMapStyle(style)) as StyleSpecification
 }
