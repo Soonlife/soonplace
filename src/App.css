@@ -87,8 +87,6 @@
   pointer-events: auto;
 }
 
-.search-box:focus-within { outline: 2px solid var(--primary-default); }
-
 .search-box input {
   align-self: stretch;
   flex: 1;
@@ -235,10 +233,6 @@
   border-radius: 0;
   box-shadow: none;
 }
-
-.search-form .search-box:focus-within { outline: 0; }
-
-.search-form:focus-within { outline: 2px solid var(--primary-default); }
 
 .suggestions {
   margin: 0;
