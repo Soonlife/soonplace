@@ -1,4 +1,4 @@
-import { useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { useCallback, useMemo, useState, useSyncExternalStore, type CSSProperties } from 'react'
 
 import { BottomSheet, type SheetPosition } from './components/bottom-sheet'
 import { CampusMap, type MapStatus } from './components/campus-map'
@@ -45,13 +45,14 @@ function App() {
   const [searchOpen, setSearchOpen] = useState(false)
   const [showResults, setShowResults] = useState(false)
   const [selected, setSelected] = useState<Place | null>(null)
-  const [returnToResults, setReturnToResults] = useState(false)
+  const [closingDetail, setClosingDetail] = useState(false)
 
   const themedPlaces = useMemo(() => category ? searchPlaces('', category) : [], [category])
   const mapPlaces = useMemo(() => {
+    if (closingDetail) return []
     if (!selected || themedPlaces.some((place) => place.id === selected.id)) return themedPlaces
     return [...themedPlaces, selected]
-  }, [themedPlaces, selected])
+  }, [closingDetail, themedPlaces, selected])
   const matches = suggestPlaces(query, category)
   const typing = query.trim() !== ''
 
@@ -68,9 +69,9 @@ function App() {
     setSheet(next ? 1 : 0)
   }
 
-  function openPlace(place: Place, fromResults: boolean) {
+  function openPlace(place: Place) {
+    setClosingDetail(false)
     setSelected(place)
-    setReturnToResults(fromResults)
     setSearchOpen(false)
     setShowResults(false)
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
@@ -78,13 +79,21 @@ function App() {
 
   function openPlaceById(id: string) {
     const place = allPlaces.find((item) => item.id === id)
-    if (place) openPlace(place, false)
+    if (place) openPlace(place)
   }
 
-  function closePlace() {
+  const beginClose = useCallback(() => {
+    setClosingDetail(true)
+    setCategory(null)
+    setSheet(0)
+    setShowResults(false)
+    setSearchOpen(false)
+  }, [])
+
+  const finishClose = useCallback(() => {
     setSelected(null)
-    if (returnToResults) setShowResults(true)
-  }
+    setClosingDetail(false)
+  }, [])
   const theme = Object.fromEntries(
     Object.entries(getSemanticColors(scheme)).flatMap(([group, colors]) => (
       Object.entries(colors).map(([name, value]) => [`--${group}-${name}`, value])
@@ -100,7 +109,7 @@ function App() {
       <main
         className="home"
         data-sheet={sheet}
-        data-detail={selected !== null}
+        data-detail={selected !== null && !closingDetail}
         data-dragging={dragHeight !== undefined}
         style={dragHeight === undefined ? undefined : { '--drag-height': `${dragHeight}px` } as CSSProperties}
         inert={starting || showResults}
@@ -151,7 +160,7 @@ function App() {
                       ))}
                       {typing && matches.map((place) => (
                         <li key={place.id}>
-                          <button type="button" onClick={() => openPlace(place, false)}>
+                          <button type="button" onClick={() => openPlace(place)}>
                             <Highlight text={place.name} keyword={query.trim()} />
                             <span className="suggestion-category">{place.category.split(',')[0]}</span>
                           </button>
@@ -171,7 +180,7 @@ function App() {
               status={mapStatus}
               onStatusChange={setMapStatus}
               places={mapPlaces}
-              focus={selected}
+              focus={closingDetail ? null : selected}
               onPlaceSelect={openPlaceById}
             />
           </div>
@@ -186,7 +195,7 @@ function App() {
             themedPlaces.length ? (
               <ul className="sheet-list" aria-label={`${category} 가게 목록`}>
                 {themedPlaces.map((place) => (
-                  <PlaceCard key={place.id} place={place} onSelect={(item) => openPlace(item, false)} />
+                  <PlaceCard key={place.id} place={place} onSelect={openPlace} />
                 ))}
               </ul>
             ) : (
@@ -202,10 +211,12 @@ function App() {
           category={category}
           onCategoryChange={setCategory}
           onBack={() => setShowResults(false)}
-          onSelect={(place) => openPlace(place, true)}
+          onSelect={openPlace}
         />
       )}
-      {selected && <StoreDetail key={selected.id} place={selected} onClose={closePlace} />}
+      {selected && (
+        <StoreDetail key={selected.id} place={selected} closing={closingDetail} onClose={beginClose} onClosed={finishClose} />
+      )}
     </div>
   )
 }

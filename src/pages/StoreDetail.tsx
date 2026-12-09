@@ -174,12 +174,23 @@ function StorePhotos({ images = [] }: { images?: string[] }) {
   )
 }
 
-function StoreDetail({ place, onClose }: { place: Place, onClose: () => void }) {
+function StoreDetail({
+  place,
+  closing,
+  onClose,
+  onClosed,
+}: {
+  place: Place
+  closing: boolean
+  onClose: () => void
+  onClosed: () => void
+}) {
   const screenRef = useRef<HTMLElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   const topbarRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const snapRef = useRef<Snap>('half')
+  const closingRef = useRef(closing)
   const pinnedTab = useRef(false)
   const sections = useRef<Record<TabId, HTMLElement | null>>({
     home: null,
@@ -201,6 +212,36 @@ function StoreDetail({ place, onClose }: { place: Place, onClose: () => void }) 
   const category = place.category.split(',')[0] || '가게'
   const featured = menus.slice(0, 4)
   const restMenus = menus.slice(4)
+
+  useLayoutEffect(() => {
+    closingRef.current = closing
+  }, [closing])
+
+  useEffect(() => {
+    if (!closing) return
+    const sheet = sheetRef.current
+    if (!sheet || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClosed()
+      return
+    }
+    let settled = false
+    const finish = () => {
+      if (settled) return
+      settled = true
+      onClosed()
+    }
+    sheet.classList.remove('dragging', 'full')
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target !== sheet || event.propertyName !== 'transform') return
+      finish()
+    }
+    sheet.addEventListener('transitionend', onEnd)
+    const timer = window.setTimeout(finish, 400)
+    return () => {
+      sheet.removeEventListener('transitionend', onEnd)
+      window.clearTimeout(timer)
+    }
+  }, [closing, onClosed])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -224,7 +265,7 @@ function StoreDetail({ place, onClose }: { place: Place, onClose: () => void }) 
     const screen = screenRef.current
     const sheet = sheetRef.current
     const body = bodyRef.current
-    if (!screen || !sheet || !body) return
+    if (!screen || !sheet || !body || closingRef.current) return
     snapRef.current = snap
     sheet.classList.toggle('full', snap === 'full')
     sheet.style.transform = `translateY(${sheetOffset(screen, snap)}px)`
@@ -242,7 +283,7 @@ function StoreDetail({ place, onClose }: { place: Place, onClose: () => void }) 
 
     const onPointerDown = (e: PointerEvent) => {
       moved = false
-      if (isWide()) return
+      if (isWide() || closingRef.current) return
       const target = e.target as Element
       // 닫기·탭 같은 버튼은 시트를 끌지 않는다. 손잡이만 드래그로 남긴다.
       if (target.closest('button, a') && !target.closest('.grab')) return
@@ -308,9 +349,33 @@ function StoreDetail({ place, onClose }: { place: Place, onClose: () => void }) 
     window.addEventListener('pointerup', onPointerEnd)
     window.addEventListener('pointercancel', onPointerEnd)
     window.addEventListener('resize', onResize)
-    snapTo(snapRef.current)
+    let frame = 0
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (isWide() || reduced) {
+      snapTo(snapRef.current)
+    } else {
+      // 기본 transform이 0이라 트랜지션이 켜진 채로 맞추면 시트가 위에서 내려온다.
+      // 화면 밖에 둔 뒤 다음 프레임에 절반 높이로 올려 아래에서 올라오게 한다.
+      const cta = screen.querySelector<HTMLElement>('.cta')
+      const hidden = screen.clientHeight
+      sheet.style.transition = 'none'
+      sheet.style.transform = `translateY(${hidden}px)`
+      if (cta) {
+        cta.style.transition = 'none'
+        cta.style.transform = `translateY(${hidden - sheetOffset(screen, snapRef.current)}px)`
+      }
+      sheet.getBoundingClientRect()
+      sheet.style.transition = ''
+      if (cta) cta.style.transition = ''
+      frame = requestAnimationFrame(() => {
+        if (closingRef.current) return
+        snapTo(snapRef.current)
+        if (cta) cta.style.transform = ''
+      })
+    }
 
     return () => {
+      cancelAnimationFrame(frame)
       sheet.removeEventListener('pointerdown', onPointerDown)
       sheet.removeEventListener('click', onClickCapture, true)
       sheet.removeEventListener('wheel', onWheel)
@@ -349,7 +414,7 @@ function StoreDetail({ place, onClose }: { place: Place, onClose: () => void }) 
   }
 
   return (
-    <main className="store-detail" ref={screenRef}>
+    <main className={closing ? 'store-detail closing' : 'store-detail'} ref={screenRef}>
       <div className="search">
         <Icon name="search" />
         <span>{place.name}</span>
