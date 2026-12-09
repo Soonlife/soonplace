@@ -139,16 +139,87 @@
   font-weight: 600;
 }
 
-.map-canvas .maplibregl-ctrl-attrib {
-  background: var(--background-elevated);
-  color: var(--label-neutral);
-  font-size: 11px;
-  line-height: 20px;
+.place-pin-hit {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
-.app[data-scheme='dark'] .maplibregl-ctrl-attrib-button { filter: invert(1); }
+.place-pin {
+  display: block;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  background: #e5534b;
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  pointer-events: none;
+}
 
-.map-canvas .maplibregl-ctrl-attrib a { color: inherit; }
+.user-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #2d85f0;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgb(13 15 18 / 18%);
+}
+
+.map-controls {
+  position: absolute;
+  z-index: 2;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(var(--sheet-visible) + 44px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  transition: bottom var(--sheet-transition);
+}
+
+.map-controls .fab {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: var(--background-elevated);
+  color: var(--primary-default);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 12%);
+  pointer-events: auto;
+}
+
+.map-controls .fab[aria-busy='true'] { opacity: 0.6; }
+
+.map-compass { color: var(--label-strong); }
+
+.map-compass-needle {
+  display: grid;
+  place-items: center;
+}
+
+.map-compass-needle path:first-child { fill: var(--status-error); }
+
+.map-locate-error {
+  position: absolute;
+  z-index: 2;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(var(--sheet-visible) + 100px);
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--background-elevated);
+  color: var(--label-normal);
+  font-size: 13px;
+  line-height: 18px;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 12%);
+}
+
+.home[data-dragging='true'] .map-controls { transition: none; }
 
 .search-form {
   overflow: hidden;
