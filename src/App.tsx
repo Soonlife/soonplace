@@ -4,7 +4,7 @@ import { BottomSheet, type SheetPosition } from './components/bottom-sheet'
 import { CampusMap, type MapStatus } from './components/campus-map'
 import { PlaceCard } from './components/place-card'
 import { SearchIcon, SearchResults } from './components/search-results'
-import { searchPlaces, suggestions, suggestPlaces, type Category } from './data/places'
+import { recommendedPlaces, searchPlaces, suggestions, suggestPlaces, type Category } from './data/places'
 import { BrandTitle, CategoryChips } from './components/ui'
 import { getSemanticColors } from './constants/theme'
 import './App.css'
@@ -144,19 +144,17 @@ function App() {
           </div>
         </div>
         <BottomSheet
-          title={category ? `${category} ${themedPlaces.length}곳` : '바텀 시트 영역'}
+          title={category ? `${category} ${themedPlaces.length}곳` : '추천 업체'}
           position={sheet}
           onPositionChange={setSheet}
           onDragHeightChange={setDragHeight}
         >
-          {category && (
-            themedPlaces.length ? (
-              <ul className="sheet-list" aria-label={`${category} 가게 목록`}>
-                {themedPlaces.map((place) => <PlaceCard key={place.id} place={place} />)}
-              </ul>
-            ) : (
-              <p className="sheet-empty">{category} 가게가 없어요.</p>
-            )
+          {category && !themedPlaces.length ? (
+            <p className="sheet-empty">{category} 가게가 없어요.</p>
+          ) : (
+            <ul className="sheet-list" aria-label={category ? `${category} 가게 목록` : '추천 업체 목록'}>
+              {(category ? themedPlaces : recommendedPlaces).map((place) => <PlaceCard key={place.id} place={place} />)}
+            </ul>
           )}
         </BottomSheet>
       </main>

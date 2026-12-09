@@ -98,3 +98,9 @@ export function suggestPlaces(query: string, category: Category | null = null, l
   }
   return [...starts, ...includes].slice(0, limit)
 }
+
+/** 바텀 시트 기본 추천: 방문자 리뷰가 많은 가게 (편의점 제외, 사진 있는 곳 우선) */
+export const recommendedPlaces = allPlaces
+  .filter((place) => place.businessCategory !== 'cvs' && place.images?.length)
+  .sort((a, b) => Number(b.visitorReviewCount) - Number(a.visitorReviewCount))
+  .slice(0, 10)
