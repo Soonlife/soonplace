@@ -116,13 +116,24 @@ function App() {
         aria-hidden={starting}
       >
         <div className="home-content" inert={sheet === 2} aria-hidden={sheet === 2}>
-          <header className="app-header">
-            <BrandTitle />
-          </header>
           <div className="map-area">
+            <CampusMap
+              scheme={scheme}
+              status={mapStatus}
+              onStatusChange={setMapStatus}
+              places={mapPlaces}
+              focus={closingDetail ? null : selected}
+              onPlaceSelect={openPlaceById}
+            />
+          </div>
+          <div className="map-chrome">
+            <header className="app-header">
+              <BrandTitle />
+            </header>
             <div className="map-tools">
               <div
                 className="search-wrap"
+                onPointerDown={() => setSearchOpen(true)}
                 onFocus={() => setSearchOpen(true)}
                 onBlur={(event) => {
                   if (!event.currentTarget.contains(event.relatedTarget)) setSearchOpen(false)
@@ -175,14 +186,6 @@ function App() {
                 <CategoryChips className="map-filters" value={category} onChange={selectCategory} />
               )}
             </div>
-            <CampusMap
-              scheme={scheme}
-              status={mapStatus}
-              onStatusChange={setMapStatus}
-              places={mapPlaces}
-              focus={closingDetail ? null : selected}
-              onPlaceSelect={openPlaceById}
-            />
           </div>
         </div>
         <BottomSheet
