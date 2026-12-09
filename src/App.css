@@ -308,8 +308,22 @@
 .place-card {
   display: flex;
   gap: 12px;
+  width: 100%;
   padding: 12px 0;
   border-bottom: 1px solid var(--line-neutral);
+  text-align: left;
+}
+
+.home[data-detail='true'] .app-header,
+.home[data-detail='true'] .map-tools,
+.home[data-detail='true'] .bottom-sheet {
+  display: none;
+}
+
+.home[data-detail='true'] { --sheet-visible: 58dvh; }
+
+@media (min-width: 900px) {
+  .home[data-detail='true'] { --sheet-visible: 0px; }
 }
 
 .place-thumb {

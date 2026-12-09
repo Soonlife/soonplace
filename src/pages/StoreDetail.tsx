@@ -1,10 +1,11 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
 } from 'react'
+import type { Place } from '../data/places'
 import './StoreDetail.css'
 
 // 업체 상세 화면 (soonplace_store_detail.html 시안 이식)
@@ -23,9 +24,6 @@ const sheetOffset = (screen: HTMLElement, snap: Snap) => {
   const h = screen.clientHeight
   return { full: 0, half: h * 0.42, peek: h - 190 }[snap]
 }
-
-// CSS 변수(--v, --c)를 인라인 style로 넘길 때 사용
-const cssVars = (vars: Record<`--${string}`, string>) => vars as CSSProperties
 
 const ICONS = {
   search: (
@@ -77,9 +75,6 @@ function Icon({ name }: { name: keyof typeof ICONS }) {
   )
 }
 
-// 아래는 시안의 임시 데이터
-const STORE_NAME = '밀플랜비 순천향대점'
-
 const TABS = [
   { id: 'home', label: '홈' },
   { id: 'menu', label: '메뉴' },
@@ -88,44 +83,104 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
-// [시각, 혼잡도(%)]
-const BUSY = [
-  [11, 30],
-  [12, 70],
-  [13, 55],
-  [15, 15],
-  [17, 35],
-  [18, 60],
-  [19, 45],
-  [20, 20],
-] as const
-const NOW_HOUR = 18
+// 지도 초기 중심과 같은 캠퍼스 기준점. 도보 시간은 여기서 가게까지 직선거리로 잡는다.
+const CAMPUS = { x: 126.9329, y: 36.7701 }
 
-const DISHES = [
-  { name: '메뉴 1', price: '0,000원', likes: 24 },
-  { name: '메뉴 2', price: '0,000원', likes: 17 },
-  { name: '메뉴 3', price: '0,000원', likes: 9 },
-  { name: '메뉴 4', price: '0,000원', likes: 5 },
-]
+function minutesOf(value: string) {
+  const [hour, minute] = value.split(':').map(Number)
+  if (!Number.isFinite(hour) || !Number.isFinite(minute)) return null
+  return hour * 60 + minute
+}
 
-const SCENES = [
-  { label: '혼밥', value: 48, color: 'var(--blue)' },
-  { label: '친구', value: 32, color: 'var(--green)' },
-  { label: '팀플·모임', value: 20, color: 'var(--star)' },
-]
+function isOpenNow(place: Place, now = new Date()) {
+  const start = place.openTime ? minutesOf(place.openTime) : place.closeTime ? 0 : null
+  const end = place.closeTime ? minutesOf(place.closeTime) : place.openTime ? 24 * 60 : null
+  if (start === null || end === null) return null
+  const current = now.getHours() * 60 + now.getMinutes()
+  if (end === start) return true
+  return end > start ? current >= start && current < end : current >= start || current < end
+}
 
-const REVIEWS = [
-  { author: '작성자 1', stars: '★★★★★', width: '70%' },
-  { author: '작성자 2', stars: '★★★★☆', width: '45%' },
-  { author: '작성자 3', stars: '★★★★★', width: '60%' },
-]
+function hoursText(place: Place) {
+  if (place.holiday) return place.holiday
+  if (place.openTime && place.closeTime) return `${place.openTime} – ${place.closeTime}`
+  if (place.openTime) return `${place.openTime} 오픈`
+  if (place.closeTime) return `${place.closeTime} 마감`
+  if (place.lastOrderTime) return `라스트오더 ${place.lastOrderTime}`
+  return '영업시간 정보 없음'
+}
 
-function StoreDetail() {
+function walkMinutes(place: Place) {
+  if (place.x === undefined || place.y === undefined) return null
+  const toRad = (degree: number) => degree * Math.PI / 180
+  const dLat = toRad(place.y - CAMPUS.y)
+  const dLng = toRad(place.x - CAMPUS.x)
+  const lat1 = toRad(CAMPUS.y)
+  const lat2 = toRad(place.y)
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+  const meters = 2 * 6371000 * Math.asin(Math.sqrt(a))
+  return Math.max(1, Math.round(meters / 75))
+}
+
+function priceLabel(averagePrice?: string) {
+  const match = averagePrice?.match(/(\d{1,3}(?:,\d{3})+|\d+)\s*원/)
+  if (!match) return '—'
+  const value = Number(match[1].replaceAll(',', ''))
+  if (!Number.isFinite(value)) return '—'
+  if (value >= 10000) {
+    const man = value / 10000
+    const text = man >= 10 ? String(Math.round(man)) : man.toFixed(1).replace(/\.0$/, '')
+    return `~${text}만`
+  }
+  return `~${match[1]}`
+}
+
+function menuNames(place: Place) {
+  return (place.popularMenu ?? '').split(',').map((name) => name.trim()).filter(Boolean)
+}
+
+function visitTips(place: Place) {
+  const tips: { icon: keyof typeof ICONS, text: string }[] = []
+  const options = place.options ?? []
+  if (options.includes('포장')) tips.push({ icon: 'bag', text: '포장할 수 있어요' })
+  if (options.includes('예약')) tips.push({ icon: 'clock', text: '예약할 수 있어요' })
+  if (options.includes('단체 이용 가능')) tips.push({ icon: 'person', text: '여러 명이 함께 이용할 수 있어요' })
+  if (options.includes('주차')) tips.push({ icon: 'pin', text: '주차가 가능해요' })
+  if (options.includes('배달')) tips.push({ icon: 'bag', text: '배달이 가능해요' })
+  return tips
+}
+
+function StorePhotos({ images = [] }: { images?: string[] }) {
+  const [failed, setFailed] = useState<string[]>([])
+  const available = images.filter((src) => !failed.includes(src))
+  const shown = available.slice(0, 4)
+  const extra = available.length - shown.length
+  return (
+    <div className="photos" data-count={Math.min(shown.length, 4)}>
+      {shown.length ? shown.map((src) => (
+        <div className="ph" key={src}>
+          <img
+            src={src}
+            alt=""
+            referrerPolicy="no-referrer"
+            onError={() => setFailed((urls) => urls.includes(src) ? urls : [...urls, src])}
+          />
+        </div>
+      )) : (
+        <div className="ph"><Icon name="photo" /></div>
+      )}
+      {extra > 0 && <div className="ph more">+{extra}</div>}
+    </div>
+  )
+}
+
+function StoreDetail({ place, onClose }: { place: Place, onClose: () => void }) {
   const screenRef = useRef<HTMLElement>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   const topbarRef = useRef<HTMLDivElement>(null)
   const bodyRef = useRef<HTMLDivElement>(null)
   const snapRef = useRef<Snap>('half')
+  const pinnedTab = useRef(false)
   const sections = useRef<Record<TabId, HTMLElement | null>>({
     home: null,
     menu: null,
@@ -134,9 +189,36 @@ function StoreDetail() {
   })
 
   const [tab, setTab] = useState<TabId>('home')
-  const [couponTaken, setCouponTaken] = useState(false)
   const [saved, setSaved] = useState(false)
   const [rating, setRating] = useState(0)
+
+  const open = isOpenNow(place)
+  const walk = walkMinutes(place)
+  const menus = menuNames(place)
+  const tips = visitTips(place)
+  const reviewCount = Number(place.visitorReviewCount) || 0
+  const blogCount = Number(place.blogCafeReviewCount) || 0
+  const category = place.category.split(',')[0] || '가게'
+  const featured = menus.slice(0, 4)
+  const restMenus = menus.slice(4)
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onClose])
+
+  const call = () => {
+    if (place.phone) window.location.href = `tel:${place.phone}`
+  }
+
+  const navigate = () => {
+    if (place.x === undefined || place.y === undefined) return
+    const url = `https://map.kakao.com/link/to/${encodeURIComponent(place.name)},${place.y},${place.x}`
+    window.open(url, '_blank', 'noopener')
+  }
 
   const snapTo = useCallback((snap: Snap) => {
     const screen = screenRef.current
@@ -161,8 +243,11 @@ function StoreDetail() {
     const onPointerDown = (e: PointerEvent) => {
       moved = false
       if (isWide()) return
+      const target = e.target as Element
+      // 닫기·탭 같은 버튼은 시트를 끌지 않는다. 손잡이만 드래그로 남긴다.
+      if (target.closest('button, a') && !target.closest('.grab')) return
       // full 상태에서는 상단 바를 잡았을 때만 끌어내린다
-      if (snapRef.current === 'full' && !topbarRef.current?.contains(e.target as Node)) return
+      if (snapRef.current === 'full' && !topbarRef.current?.contains(target)) return
       const base = sheetOffset(screen, snapRef.current)
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, base, now: base, dy: 0 }
     }
@@ -241,14 +326,17 @@ function StoreDetail() {
   }
 
   const goTab = (id: TabId) => {
+    pinnedTab.current = true
+    setTab(id)
     if (!isWide()) snapTo('full')
     requestAnimationFrame(() => {
       sections.current[id]?.scrollIntoView({ block: 'start', behavior: 'smooth' })
     })
   }
 
-  // 스크롤 위치에 맞춰 탭 선택 표시
+  // 스크롤 위치에 맞춰 탭 선택 표시. 탭을 눌러 이동하는 동안에는 선택을 유지한다.
   const onBodyScroll = () => {
+    if (pinnedTab.current) return
     const body = bodyRef.current
     if (!body) return
     const line = body.getBoundingClientRect().top + 60
@@ -257,23 +345,22 @@ function StoreDetail() {
       const top = sections.current[id]?.getBoundingClientRect().top
       if (top !== undefined && top <= line) current = id
     }
-    if (body.scrollTop + body.clientHeight >= body.scrollHeight - 2) current = 'info'
     setTab(current)
   }
 
   return (
     <main className="store-detail" ref={screenRef}>
-      <div className="pin" aria-hidden="true" />
       <div className="search">
         <Icon name="search" />
-        <span>{STORE_NAME}</span>
-        <button className="icon-btn" aria-label="검색어 지우기">
+        <span>{place.name}</span>
+        <button type="button" className="icon-btn" aria-label="업체 정보 닫기" onClick={onClose}>
           <Icon name="close" />
         </button>
       </div>
 
       <div className="sheet" ref={sheetRef}>
         <button
+          type="button"
           className="grab"
           aria-label="시트 펼치기"
           onClick={() => snapTo(snapRef.current === 'peek' ? 'half' : 'full')}
@@ -281,22 +368,29 @@ function StoreDetail() {
           <i />
         </button>
         <div className="topbar" ref={topbarRef}>
-          <button className="icon-btn" aria-label="지도로 돌아가기" onClick={() => snapTo('half')}>
+          <button type="button" className="icon-btn" aria-label="지도로 돌아가기" onClick={() => snapTo('half')}>
             <Icon name="back" />
           </button>
-          <b>{STORE_NAME}</b>
+          <b>{place.name}</b>
         </div>
 
-        <div className="body" ref={bodyRef} onScroll={onBodyScroll}>
+        <div
+          className="body"
+          ref={bodyRef}
+          onScroll={onBodyScroll}
+          onPointerDown={() => { pinnedTab.current = false }}
+          onWheel={() => { pinnedTab.current = false }}
+        >
           <div className="head">
             <div>
-              <h1>{STORE_NAME}</h1>
-              <p className="meta">음식점 · 순천향대 후문</p>
+              <h1>{place.name}</h1>
+              <p className="meta">{category} · {place.address}</p>
             </div>
             <button
+              type="button"
               className="icon-btn close-half"
-              aria-label="시트 내리기"
-              onClick={() => snapTo('peek')}
+              aria-label="업체 정보 닫기"
+              onClick={onClose}
             >
               <Icon name="close" />
             </button>
@@ -304,160 +398,116 @@ function StoreDetail() {
           <dl className="stats">
             <div>
               <dt>영업</dt>
-              <dd className="open">영업 중</dd>
+              <dd className={open === null ? undefined : open ? 'open' : 'closed'}>
+                {open === null ? '정보 없음' : open ? '영업 중' : '영업 종료'}
+              </dd>
             </div>
             <div>
-              <dt>평점 (12)</dt>
-              <dd className="star">★ 4.5</dd>
+              <dt>평점 ({reviewCount.toLocaleString()})</dt>
+              <dd className={place.visitorReviewScore ? 'star' : undefined}>
+                {place.visitorReviewScore ? `★ ${place.visitorReviewScore.toFixed(1)}` : '—'}
+              </dd>
             </div>
             <div>
               <dt>도보</dt>
-              <dd>5분</dd>
+              <dd>{walk === null ? '—' : `${walk}분`}</dd>
             </div>
             <div>
               <dt>1인</dt>
-              <dd>~1만원</dd>
+              <dd>{priceLabel(place.averagePrice)}</dd>
             </div>
           </dl>
-          <div className="photos">
-            {[1, 2, 3, 4].map((n) => (
-              <div className="ph" key={n}>
-                <Icon name="photo" />
-              </div>
-            ))}
-            <div className="ph more">+24</div>
-          </div>
+          <StorePhotos images={place.images} />
 
           <nav className="tabs">
             {TABS.map(({ id, label }) => (
-              <button key={id} aria-selected={tab === id} onClick={() => goTab(id)}>
+              <button type="button" key={id} aria-selected={tab === id} onClick={() => goTab(id)}>
                 {label}
               </button>
             ))}
           </nav>
 
           <section ref={sectionRef('home')}>
-            <div className="coupon">
-              <div>
-                학생 혜택<span>학생증 제시 시 음료 증정</span>
-              </div>
-              <button disabled={couponTaken} onClick={() => setCouponTaken(true)}>
-                {couponTaken ? '받음' : '받기'}
-              </button>
-            </div>
-          </section>
-          <section>
-            <h2>방문 전 체크</h2>
-            <ul className="tips">
-              <li>
-                <Icon name="clock" />
-                12시대에는 대기가 생겨요
-              </li>
-              <li>
-                <Icon name="person" />
-                혼자 먹기 좋은 자리가 있어요
-              </li>
-              <li>
-                <Icon name="bag" />
-                포장할 수 있어요
-              </li>
-            </ul>
-          </section>
-          <section>
-            <h2>
-              시간대별 혼잡도 <small>오늘</small>
-            </h2>
-            <div className="busy">
-              {BUSY.map(([hour, level]) => (
-                <div key={hour} className={hour === NOW_HOUR ? 'now' : undefined}>
-                  <i style={cssVars({ '--v': `${level}%` })} />
-                  {hour}
+            {(place.microReview || place.saveCount) && (
+              <div className="coupon">
+                <div>
+                  {place.microReview ?? `저장 ${place.saveCount}`}
+                  {place.microReview && place.saveCount && <span>저장 {place.saveCount}</span>}
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
+            {tips.length > 0 && (
+              <>
+                <h2>방문 전 체크</h2>
+                <ul className="tips">
+                  {tips.map((tip) => (
+                    <li key={tip.text}>
+                      <Icon name={tip.icon} />
+                      {tip.text}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {!place.microReview && !place.saveCount && tips.length === 0 && (
+              <p className="empty">등록된 소개가 없어요.</p>
+            )}
           </section>
           <section ref={sectionRef('menu')}>
-            <h2>추천 메뉴</h2>
-            <div className="dishes">
-              {DISHES.map(({ name, price, likes }) => (
-                <div key={name}>
-                  <div className="ph">
-                    <Icon name="photo" />
-                  </div>
-                  <p>{name}</p>
-                  <small>
-                    {price} · 추천 {likes}
-                  </small>
+            <h2>
+              추천 메뉴
+              {place.averagePrice && <small>{place.averagePrice}</small>}
+            </h2>
+            {menus.length ? (
+              <>
+                <div className="dishes">
+                  {featured.map((name, index) => (
+                    <div key={`${name}-${index}`}>
+                      <div className="ph">
+                        {place.images?.[index] ? (
+                          <img src={place.images[index]} alt="" referrerPolicy="no-referrer" />
+                        ) : (
+                          <Icon name="photo" />
+                        )}
+                      </div>
+                      <p>{name}</p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <ul className="menu">
-              <li>
-                <span>메뉴 5</span>
-                <b>0,000원</b>
-              </li>
-              <li>
-                <span>메뉴 6</span>
-                <b>0,000원</b>
-              </li>
-              <li>
-                <span>메뉴 7</span>
-                <b>0,000원</b>
-              </li>
-            </ul>
-          </section>
-          <section>
-            <h2>이럴 때 방문해요</h2>
-            <div className="scene">
-              {SCENES.map(({ label, value, color }) => (
-                <i key={label} style={cssVars({ '--v': `${value}%`, '--c': color })} />
-              ))}
-            </div>
-            <div className="legend">
-              {SCENES.map(({ label, value, color }) => (
-                <span key={label} style={cssVars({ '--c': color })}>
-                  {label} {value}%
-                </span>
-              ))}
-            </div>
-            <div className="gauge">
-              <span>조용함</span>
-              <i style={cssVars({ '--v': '62%' })} />
-              <span>활기참</span>
-            </div>
-            <div className="gauge">
-              <span>가볍게</span>
-              <i style={cssVars({ '--v': '70%' })} />
-              <span>든든하게</span>
-            </div>
+                {restMenus.length > 0 && (
+                  <ul className="menu">
+                    {restMenus.map((name, index) => (
+                      <li key={`${name}-${index}`}><span>{name}</span></li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            ) : (
+              <p className="empty">등록된 메뉴가 없어요.</p>
+            )}
           </section>
           <section ref={sectionRef('reviews')}>
             <h2>
-              리뷰 <small>12개</small>
+              리뷰 <small>{reviewCount.toLocaleString()}개</small>
             </h2>
-            <div className="rate">
+            <p className="review-note">
+              {place.visitorReviewScore ? `방문자 평점 ${place.visitorReviewScore.toFixed(1)}` : '방문자 평점 정보가 없어요.'}
+              {blogCount > 0 && ` · 블로그 ${blogCount.toLocaleString()}`}
+            </p>
+            <div className="rate" role="group" aria-label="내 별점">
               {[1, 2, 3, 4, 5].map((n) => (
                 <button
+                  type="button"
                   key={n}
                   className={n <= rating ? 'on' : undefined}
                   aria-label={`${n}점`}
+                  aria-pressed={n === rating}
                   onClick={() => setRating(n)}
                 >
                   ★
                 </button>
               ))}
             </div>
-            {REVIEWS.map(({ author, stars, width }) => (
-              <div className="review" key={author}>
-                <div className="who">
-                  <b />
-                  {author}
-                  <em>{stars}</em>
-                </div>
-                <span className="line" />
-                <span className="line" style={{ width }} />
-              </div>
-            ))}
           </section>
           <section ref={sectionRef('info')} className="info">
             <h2>오시는 길</h2>
@@ -467,15 +517,19 @@ function StoreDetail() {
             <ul className="tips">
               <li>
                 <Icon name="pin" />
-                순천향대 후문에서 도보 5분
+                <span>
+                  {place.address}
+                  {walk !== null && ` · 캠퍼스에서 도보 ${walk}분`}
+                </span>
               </li>
               <li>
                 <Icon name="clock" />
-                매일 10:00 – 21:00
+                {hoursText(place)}
+                {place.lastOrderTime && place.openTime && ` · 라스트오더 ${place.lastOrderTime}`}
               </li>
               <li>
                 <Icon name="phone" />
-                000-0000-0000
+                {place.phone ? <a href={`tel:${place.phone}`}>{place.phone}</a> : '전화번호 없음'}
               </li>
             </ul>
           </section>
@@ -484,13 +538,18 @@ function StoreDetail() {
       </div>
 
       <div className="cta">
-        <button aria-label="저장" aria-pressed={saved} onClick={() => setSaved((v) => !v)}>
+        <button type="button" aria-label="저장" aria-pressed={saved} onClick={() => setSaved((value) => !value)}>
           <Icon name="bookmark" />
         </button>
-        <button aria-label="전화">
+        <button type="button" aria-label="전화" disabled={!place.phone} onClick={call}>
           <Icon name="phone" />
         </button>
-        <button className="primary">
+        <button
+          type="button"
+          className="primary"
+          disabled={place.x === undefined || place.y === undefined}
+          onClick={navigate}
+        >
           <Icon name="navigate" />
           길찾기
         </button>

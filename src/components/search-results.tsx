@@ -1,6 +1,6 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 
-import { searchPlaces, type Category } from '../data/places'
+import { searchPlaces, type Category, type Place } from '../data/places'
 import { PlaceCard } from './place-card'
 import { CategoryChips } from './ui'
 
@@ -21,12 +21,14 @@ export function SearchResults({
   category,
   onCategoryChange,
   onBack,
+  onSelect,
 }: {
   query: string
   onQueryChange: (query: string) => void
   category: Category | null
   onCategoryChange: (category: Category | null) => void
   onBack: () => void
+  onSelect: (place: Place) => void
 }) {
   const deferredQuery = useDeferredValue(query)
   const results = useMemo(() => searchPlaces(deferredQuery, category), [deferredQuery, category])
@@ -72,7 +74,7 @@ export function SearchResults({
       <p className="sr-only" role="status">{results.length}개의 가게</p>
       {results.length ? (
         <ul className="results-list">
-          {visible.map((place) => <PlaceCard key={place.id} place={place} />)}
+          {visible.map((place) => <PlaceCard key={place.id} place={place} onSelect={onSelect} />)}
           {hasMore && <li ref={sentinel} aria-hidden="true" />}
         </ul>
       ) : (
