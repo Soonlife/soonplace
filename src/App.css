@@ -2,8 +2,10 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --header-h: calc(56px + var(--safe-top));
-  position: relative;
-  height: 100dvh;
+  /* 100dvh 대신 화면에 고정해 정확히 화면 크기로 맞춘다. iOS 홈 화면 앱에서는 100dvh가 상태 표시줄까지
+     포함돼 화면보다 길어지고, 그만큼 페이지 전체가 스크롤됐다 */
+  position: fixed;
+  inset: 0;
   overflow: hidden;
   background: var(--background-base);
   color: var(--label-normal);
