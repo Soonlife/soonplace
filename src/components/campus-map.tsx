@@ -219,9 +219,11 @@ export function CampusMap({
         style: styled,
         canvasContextAttributes: { antialias: true },
         attributionControl: false,
-        padding: window.matchMedia(wideQuery).matches ? { left: 460, top: 48, right: 48, bottom: 48 } : undefined,
         locale: { 'Map.Title': '순천향대학교 주변 지도', 'AttributionControl.ToggleAttribution': '지도 출처' },
       })
+      if (window.matchMedia(wideQuery).matches) {
+        map.jumpTo({ padding: { left: 460, top: 48, right: 48, bottom: 48 } })
+      }
       instance = map
       markerCtor.current = library.Marker
       const current = { instance: map, style }
