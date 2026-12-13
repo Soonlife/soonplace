@@ -6,7 +6,7 @@ import { PlaceCard } from './components/place-card'
 import { SearchIcon, SearchResults } from './components/search-results'
 import { allPlaces, placeSortLabels, placeSorts, rankedPlaces, searchPlaces, suggestions, suggestPlaces, type Category, type Place, type PlaceSort } from './data/places'
 import StoreDetail from './pages/StoreDetail'
-import { BrandTitle, CategoryChips, Chip } from './components/ui'
+import { BrandTitle, CategoryChips } from './components/ui'
 import { getSemanticColors } from './constants/theme'
 import './App.css'
 import './sheet.css'
@@ -69,9 +69,10 @@ function App() {
   }, [category, sort, themedPlaces])
   const mapPlaces = useMemo(() => {
     if (closingDetail) return []
-    if (!selected || sheetPlaces.some((place) => place.id === selected.id)) return sheetPlaces
-    return [...sheetPlaces, selected]
-  }, [closingDetail, sheetPlaces, selected])
+    if (selected) return [selected]
+    if (category) return sheetPlaces
+    return []
+  }, [category, closingDetail, selected, sheetPlaces])
   const matches = suggestPlaces(query, category)
   const typing = query.trim() !== ''
 
@@ -209,15 +210,20 @@ function App() {
         </div>
         <BottomSheet
           title={category ? `${category} ${sheetPlaces.length}곳` : `추천 업체 ${sheetPlaces.length}곳`}
+          accessory={(
+            <label className="sheet-sort">
+              <span className="sr-only">정렬</span>
+              <select value={sort} onChange={(event) => setSort(event.target.value as PlaceSort)}>
+                {placeSorts.map((key) => (
+                  <option key={key} value={key}>{placeSortLabels[key]}</option>
+                ))}
+              </select>
+            </label>
+          )}
           position={sheet}
           onPositionChange={setSheet}
           onDragHeightChange={setDragHeight}
         >
-          <div className="sheet-sort" role="group" aria-label="정렬">
-            {placeSorts.map((key) => (
-              <Chip key={key} label={placeSortLabels[key]} active={sort === key} onClick={() => setSort(key)} />
-            ))}
-          </div>
           {category && !sheetPlaces.length ? (
             <p className="sheet-empty">{category} 가게가 없어요.</p>
           ) : (

@@ -73,7 +73,15 @@
   inset: 0 auto 0 0;
 }
 
+.sheet-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .bottom-sheet h2 {
+  min-width: 0;
   color: var(--label-strong);
   font-size: 18px;
   line-height: 26px;
@@ -82,14 +90,35 @@
 }
 
 .sheet-sort {
-  display: flex;
-  gap: 8px;
-  margin-top: 12px;
-  overflow: auto;
-  scrollbar-width: none;
+  position: relative;
+  flex: none;
 }
 
-.sheet-sort .chip-map { box-shadow: none; }
+.sheet-sort::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 1px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.6px solid var(--label-neutral);
+  border-bottom: 1.6px solid var(--label-neutral);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.sheet-sort select {
+  padding: 0 16px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--label-neutral);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 26px;
+  appearance: none;
+  cursor: pointer;
+}
 
 .sheet-list {
   margin: 4px 0 0;

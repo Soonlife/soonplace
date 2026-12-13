@@ -11,12 +11,14 @@ function adjacentPosition(position: SheetPosition, direction: number) {
 
 export function BottomSheet({
   title,
+  accessory,
   children,
   position,
   onPositionChange,
   onDragHeightChange,
 }: {
   title: string
+  accessory?: ReactNode
   children?: ReactNode
   position: SheetPosition
   onPositionChange: (position: SheetPosition) => void
@@ -120,7 +122,10 @@ export function BottomSheet({
           <span aria-hidden="true" />
         </div>
       </div>
-      <h2 id="sheet-title">{title}</h2>
+      <div className="sheet-heading">
+        <h2 id="sheet-title">{title}</h2>
+        {accessory}
+      </div>
       {children}
     </section>
   )
