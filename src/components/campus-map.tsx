@@ -28,32 +28,35 @@ async function loadStyle(signal: AbortSignal): Promise<StyleSpecification> {
   }
 }
 
-/** 검색창·칩(위)과 중간 높이 바텀 시트(아래)에 가리지 않도록 마커 전체가 보이게 맞춘다. */
+const wideQuery = '(min-width: 900px)'
+
+/** 검색·목록 패널과 업체 상세가 가리는 영역을 뺀 카메라 여백. */
+function viewPadding(map: MapInstance) {
+  const wide = window.matchMedia(wideQuery).matches
+  const detail = map.getContainer().closest('.home')?.getAttribute('data-detail') === 'true'
+  const height = map.getContainer().clientHeight
+  if (wide) {
+    return detail
+      ? { left: 460, top: 96, right: 48, bottom: 48 }
+      : { left: 460, top: 48, right: 48, bottom: 48 }
+  }
+  if (detail) return { top: 88, bottom: Math.round(height * 0.58), left: 28, right: 28 }
+  const top = 132
+  const bottom = Math.max(24, Math.min(window.innerHeight * 0.48 + 16, height - top - 80))
+  return { top, bottom, left: 32, right: 32 }
+}
+
+/** 검색창·칩(위)과 시트에 가리지 않도록 마커 전체가 보이게 맞춘다. */
 function fitPlaces(map: MapInstance, places: Place[]) {
   const points = places.filter((place) => place.x !== undefined && place.y !== undefined)
   if (!points.length) return
   map.resize()
   const xs = points.map((place) => place.x!)
   const ys = points.map((place) => place.y!)
-  const height = map.getContainer().clientHeight
-  const top = 132
-  const bottom = Math.max(24, Math.min(window.innerHeight * 0.48 + 16, height - top - 80))
   map.fitBounds(
     [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]],
-    { padding: { top, bottom, left: 32, right: 32 }, maxZoom: 16.5, duration: 600 },
+    { padding: viewPadding(map), maxZoom: 16.5, duration: 600 },
   )
-}
-
-/** 업체 상세 시트가 가리는 영역을 빼고 선택한 가게가 보이도록 맞춘다. */
-function cameraPadding(map: MapInstance) {
-  const wide = window.matchMedia('(min-width: 900px)').matches
-  const detail = map.getContainer().closest('.home')?.getAttribute('data-detail') === 'true'
-  const height = map.getContainer().clientHeight
-  if (detail && wide) return { left: 460, top: 96, right: 48, bottom: 48 }
-  if (detail) return { top: 88, bottom: Math.round(height * 0.58), left: 28, right: 28 }
-  const top = 132
-  const bottom = Math.max(24, Math.min(window.innerHeight * 0.48 + 16, height - top - 80))
-  return { top, bottom, left: wide ? 48 : 32, right: 32 }
 }
 
 function focusPlace(map: MapInstance, place: Place) {
@@ -62,7 +65,7 @@ function focusPlace(map: MapInstance, place: Place) {
   map.easeTo({
     center: [place.x, place.y],
     zoom: 16.8,
-    padding: cameraPadding(map),
+    padding: viewPadding(map),
     duration: 600,
   })
 }
@@ -167,6 +170,27 @@ export function CampusMap({
   }, [focus])
 
   useEffect(() => {
+    const media = window.matchMedia(wideQuery)
+    const onChange = () => {
+      const map = currentMap.current?.instance
+      if (!map) return
+      const padding = viewPadding(map)
+      const target = latestFocus.current
+      if (target?.x !== undefined && target.y !== undefined) {
+        map.easeTo({ center: [target.x, target.y], zoom: map.getZoom(), padding, duration: 300 })
+        return
+      }
+      if (latestPlaceList.current.length) {
+        fitPlaces(map, latestPlaceList.current)
+        return
+      }
+      map.easeTo({ padding, duration: 300 })
+    }
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
     const container = host.current
     if (!container) return
     const request = new AbortController()
@@ -195,6 +219,7 @@ export function CampusMap({
         style: styled,
         canvasContextAttributes: { antialias: true },
         attributionControl: false,
+        padding: window.matchMedia(wideQuery).matches ? { left: 460, top: 48, right: 48, bottom: 48 } : undefined,
         locale: { 'Map.Title': '순천향대학교 주변 지도', 'AttributionControl.ToggleAttribution': '지도 출처' },
       })
       instance = map
@@ -276,7 +301,7 @@ export function CampusMap({
           userMarker.current.setLngLat([lng, lat])
         }
         map.resize()
-        map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 16.5), padding: cameraPadding(map), duration: 600 })
+        map.easeTo({ center: [lng, lat], zoom: Math.max(map.getZoom(), 16.5), padding: viewPadding(map), duration: 600 })
       },
       () => {
         setLocating(false)

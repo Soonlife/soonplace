@@ -12,6 +12,8 @@ import './App.css'
 import './sheet.css'
 
 const colorPreference = '(prefers-color-scheme: dark)'
+/** StoreDetail·지도 패딩과 같은 기준. 이 너비부터 메인 UI도 왼쪽 패널이다. */
+const widePreference = '(min-width: 900px)'
 
 function subscribeToScheme(onChange: () => void) {
   const media = window.matchMedia(colorPreference)
@@ -21,6 +23,16 @@ function subscribeToScheme(onChange: () => void) {
 
 function getScheme() {
   return window.matchMedia(colorPreference).matches ? 'dark' : 'light'
+}
+
+function subscribeWide(onChange: () => void) {
+  const media = window.matchMedia(widePreference)
+  media.addEventListener('change', onChange)
+  return () => media.removeEventListener('change', onChange)
+}
+
+function getWide() {
+  return window.matchMedia(widePreference).matches
 }
 
 function Highlight({ text, keyword }: { text: string, keyword: string }) {
@@ -36,6 +48,7 @@ function Highlight({ text, keyword }: { text: string, keyword: string }) {
 
 function App() {
   const scheme = useSyncExternalStore(subscribeToScheme, getScheme)
+  const wide = useSyncExternalStore(subscribeWide, getWide)
   const [mapStatus, setMapStatus] = useState<MapStatus>('loading')
   const starting = mapStatus === 'loading'
   const [category, setCategory] = useState<Category | null>(null)
@@ -115,7 +128,7 @@ function App() {
         inert={starting || showResults}
         aria-hidden={starting}
       >
-        <div className="home-content" inert={sheet === 2} aria-hidden={sheet === 2}>
+        <div className="home-content" inert={!wide && sheet === 2} aria-hidden={!wide && sheet === 2}>
           <div className="map-area">
             <CampusMap
               scheme={scheme}
@@ -182,7 +195,7 @@ function App() {
                   )}
                 </form>
               </div>
-              {!searchOpen && (
+              {(!searchOpen || wide) && (
                 <CategoryChips className="map-filters" value={category} onChange={selectCategory} />
               )}
             </div>
