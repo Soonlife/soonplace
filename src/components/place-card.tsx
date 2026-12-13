@@ -1,6 +1,6 @@
 import { memo, useState } from 'react'
 
-import type { Place } from '../data/places'
+import { priceLabel, reviewCount, walkMinutes, type Place } from '../data/places'
 
 function PlaceThumb({ images = [] }: { images?: string[] }) {
   const [failed, setFailed] = useState(0)
@@ -41,6 +41,10 @@ export const PlaceCard = memo(function PlaceCard({
     ?? (place.closeTime && `영업 종료 ${place.closeTime}`)
     ?? (place.lastOrderTime && `라스트오더 ${place.lastOrderTime}`)
   const meta = [place.category.split(',').slice(0, 2).join(', '), hours].filter(Boolean).join(' · ')
+  const walk = walkMinutes(place)
+  const price = priceLabel(place.averagePrice)
+  const facts = [walk === null ? null : `도보 ${walk}분`, price].filter(Boolean).join(' · ')
+  const blogs = reviewCount(place.blogCafeReviewCount)
   return (
     <li>
       <button type="button" className="place-card" onClick={() => onSelect(place)}>
@@ -48,9 +52,10 @@ export const PlaceCard = memo(function PlaceCard({
         <div className="place-info">
           <h3>{place.name}</h3>
           <p className="place-meta">{meta}</p>
+          {facts && <p className="place-facts">{facts}</p>}
           <p className="place-reviews">
-            리뷰 {Number(place.visitorReviewCount).toLocaleString()}
-            {Number(place.blogCafeReviewCount) > 0 && ` · 블로그 ${Number(place.blogCafeReviewCount).toLocaleString()}`}
+            리뷰 {reviewCount(place.visitorReviewCount).toLocaleString()}
+            {blogs > 0 && ` · 블로그 ${blogs.toLocaleString()}`}
           </p>
         </div>
       </button>

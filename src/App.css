@@ -452,11 +452,13 @@
   letter-spacing: -0.5px;
 }
 
-.place-meta, .place-reviews {
+.place-meta, .place-facts, .place-reviews {
   color: var(--label-neutral);
   font-size: 13px;
   line-height: 18px;
 }
+
+.place-facts { color: var(--label-strong); }
 
 .place-reviews { margin-top: auto; color: var(--label-alternative); }
 

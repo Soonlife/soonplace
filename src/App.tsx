@@ -4,9 +4,9 @@ import { BottomSheet, type SheetPosition } from './components/bottom-sheet'
 import { CampusMap, type MapStatus } from './components/campus-map'
 import { PlaceCard } from './components/place-card'
 import { SearchIcon, SearchResults } from './components/search-results'
-import { allPlaces, recommendedPlaces, searchPlaces, suggestions, suggestPlaces, type Category, type Place } from './data/places'
+import { allPlaces, placeSortLabels, placeSorts, rankedPlaces, searchPlaces, suggestions, suggestPlaces, type Category, type Place, type PlaceSort } from './data/places'
 import StoreDetail from './pages/StoreDetail'
-import { BrandTitle, CategoryChips } from './components/ui'
+import { BrandTitle, CategoryChips, Chip } from './components/ui'
 import { getSemanticColors } from './constants/theme'
 import './App.css'
 import './sheet.css'
@@ -52,6 +52,7 @@ function App() {
   const [mapStatus, setMapStatus] = useState<MapStatus>('loading')
   const starting = mapStatus === 'loading'
   const [category, setCategory] = useState<Category | null>(null)
+  const [sort, setSort] = useState<PlaceSort>('reviews')
   const [sheet, setSheet] = useState<SheetPosition>(0)
   const [dragHeight, setDragHeight] = useState<number>()
   const [query, setQuery] = useState('')
@@ -61,11 +62,16 @@ function App() {
   const [closingDetail, setClosingDetail] = useState(false)
 
   const themedPlaces = useMemo(() => category ? searchPlaces('', category) : [], [category])
+  const sheetPlaces = useMemo(() => {
+    if (category) return rankedPlaces(themedPlaces, sort)
+    const pool = allPlaces.filter((place) => place.businessCategory !== 'cvs' && place.images?.length)
+    return rankedPlaces(pool, sort, 10)
+  }, [category, sort, themedPlaces])
   const mapPlaces = useMemo(() => {
     if (closingDetail) return []
-    if (!selected || themedPlaces.some((place) => place.id === selected.id)) return themedPlaces
-    return [...themedPlaces, selected]
-  }, [closingDetail, themedPlaces, selected])
+    if (!selected || sheetPlaces.some((place) => place.id === selected.id)) return sheetPlaces
+    return [...sheetPlaces, selected]
+  }, [closingDetail, sheetPlaces, selected])
   const matches = suggestPlaces(query, category)
   const typing = query.trim() !== ''
 
@@ -202,16 +208,21 @@ function App() {
           </div>
         </div>
         <BottomSheet
-          title={category ? `${category} ${themedPlaces.length}곳` : '추천 업체'}
+          title={category ? `${category} ${sheetPlaces.length}곳` : `추천 업체 ${sheetPlaces.length}곳`}
           position={sheet}
           onPositionChange={setSheet}
           onDragHeightChange={setDragHeight}
         >
-          {category && !themedPlaces.length ? (
+          <div className="sheet-sort" role="group" aria-label="정렬">
+            {placeSorts.map((key) => (
+              <Chip key={key} label={placeSortLabels[key]} active={sort === key} onClick={() => setSort(key)} />
+            ))}
+          </div>
+          {category && !sheetPlaces.length ? (
             <p className="sheet-empty">{category} 가게가 없어요.</p>
           ) : (
             <ul className="sheet-list" aria-label={category ? `${category} 가게 목록` : '추천 업체 목록'}>
-              {(category ? themedPlaces : recommendedPlaces).map((place) => (
+              {sheetPlaces.map((place) => (
                 <PlaceCard key={place.id} place={place} onSelect={openPlace} />
               ))}
             </ul>

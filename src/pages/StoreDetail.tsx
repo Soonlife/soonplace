@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from 'react'
-import type { Place } from '../data/places'
+import { priceLabel, walkMinutes, type Place } from '../data/places'
 import './StoreDetail.css'
 
 // 업체 상세 화면 (soonplace_store_detail.html 시안 이식)
@@ -83,9 +83,6 @@ const TABS = [
 ] as const
 type TabId = (typeof TABS)[number]['id']
 
-// 지도 초기 중심과 같은 캠퍼스 기준점. 도보 시간은 여기서 가게까지 직선거리로 잡는다.
-const CAMPUS = { x: 126.9329, y: 36.7701 }
-
 function minutesOf(value: string) {
   const [hour, minute] = value.split(':').map(Number)
   if (!Number.isFinite(hour) || !Number.isFinite(minute)) return null
@@ -108,31 +105,6 @@ function hoursText(place: Place) {
   if (place.closeTime) return `${place.closeTime} 마감`
   if (place.lastOrderTime) return `라스트오더 ${place.lastOrderTime}`
   return '영업시간 정보 없음'
-}
-
-function walkMinutes(place: Place) {
-  if (place.x === undefined || place.y === undefined) return null
-  const toRad = (degree: number) => degree * Math.PI / 180
-  const dLat = toRad(place.y - CAMPUS.y)
-  const dLng = toRad(place.x - CAMPUS.x)
-  const lat1 = toRad(CAMPUS.y)
-  const lat2 = toRad(place.y)
-  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
-  const meters = 2 * 6371000 * Math.asin(Math.sqrt(a))
-  return Math.max(1, Math.round(meters / 75))
-}
-
-function priceLabel(averagePrice?: string) {
-  const match = averagePrice?.match(/(\d{1,3}(?:,\d{3})+|\d+)\s*원/)
-  if (!match) return '—'
-  const value = Number(match[1].replaceAll(',', ''))
-  if (!Number.isFinite(value)) return '—'
-  if (value >= 10000) {
-    const man = value / 10000
-    const text = man >= 10 ? String(Math.round(man)) : man.toFixed(1).replace(/\.0$/, '')
-    return `~${text}만`
-  }
-  return `~${match[1]}`
 }
 
 function menuNames(place: Place) {
@@ -479,7 +451,7 @@ function StoreDetail({
             </div>
             <div>
               <dt>1인</dt>
-              <dd>{priceLabel(place.averagePrice)}</dd>
+              <dd>{priceLabel(place.averagePrice) ?? '—'}</dd>
             </div>
           </dl>
           <StorePhotos images={place.images} />

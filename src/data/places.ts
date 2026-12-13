@@ -99,8 +99,75 @@ export function suggestPlaces(query: string, category: Category | null = null, l
   return [...starts, ...includes].slice(0, limit)
 }
 
-/** 바텀 시트 기본 추천: 방문자 리뷰가 많은 가게 (편의점 제외, 사진 있는 곳 우선) */
-export const recommendedPlaces = allPlaces
-  .filter((place) => place.businessCategory !== 'cvs' && place.images?.length)
-  .sort((a, b) => Number(b.visitorReviewCount) - Number(a.visitorReviewCount))
-  .slice(0, 10)
+/** 지도 초기 중심과 같은 캠퍼스 기준점. PC에서는 현재 위치 대신 여기서 거리를 재다. */
+const campus = { x: 126.9329, y: 36.7701 }
+
+export const placeSorts = ['reviews', 'distance', 'value'] as const
+export type PlaceSort = (typeof placeSorts)[number]
+export const placeSortLabels: Record<PlaceSort, string> = {
+  reviews: '리뷰순',
+  distance: '거리순',
+  value: '가성비순',
+}
+
+/** "1,497", "500+"처럼 섞인 리뷰 수 문자열을 숫자로 읽는다. */
+export function reviewCount(value: string) {
+  const digits = value.replace(/[^\d]/g, '')
+  return digits ? Number(digits) : 0
+}
+
+/** 캠퍼스 중심에서 가게까지 직선거리를 도보 분으로 바꾼다. 분속 75m. */
+export function walkMinutes(place: Place) {
+  if (place.x === undefined || place.y === undefined) return null
+  const toRad = (degree: number) => degree * Math.PI / 180
+  const dLat = toRad(place.y - campus.y)
+  const dLng = toRad(place.x - campus.x)
+  const lat1 = toRad(campus.y)
+  const lat2 = toRad(place.y)
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLng / 2) ** 2
+  const meters = 2 * 6371000 * Math.asin(Math.sqrt(a))
+  return Math.max(1, Math.round(meters / 75))
+}
+
+function priceWon(averagePrice?: string) {
+  const match = averagePrice?.match(/(\d{1,3}(?:,\d{3})+|\d+)\s*원/)
+  if (!match) return null
+  const value = Number(match[1].replaceAll(',', ''))
+  return Number.isFinite(value) ? value : null
+}
+
+/** 카드·상세에 쓸 1인 가격. 없으면 null. */
+export function priceLabel(averagePrice?: string) {
+  const value = priceWon(averagePrice)
+  if (value === null) return null
+  if (value >= 10000) {
+    const man = value / 10000
+    const text = man >= 10 ? String(Math.round(man)) : man.toFixed(1).replace(/\.0$/, '')
+    return `~${text}만`
+  }
+  return `~${value.toLocaleString()}원`
+}
+
+/** 평점 대비 가격. 가격이 없으면 맨 뒤로 보낸다. */
+function valueScore(place: Place) {
+  const price = priceWon(place.averagePrice)
+  if (!price) return -1
+  const score = place.visitorReviewScore && place.visitorReviewScore > 0 ? place.visitorReviewScore : 3
+  return score / price
+}
+
+function comparePlaces(sort: PlaceSort) {
+  return (a: Place, b: Place) => {
+    if (sort === 'distance') {
+      return (walkMinutes(a) ?? Number.POSITIVE_INFINITY) - (walkMinutes(b) ?? Number.POSITIVE_INFINITY)
+    }
+    if (sort === 'value') return valueScore(b) - valueScore(a)
+    return reviewCount(b.visitorReviewCount) - reviewCount(a.visitorReviewCount)
+  }
+}
+
+/** 추천·테마 목록을 정렬한다. limit가 있으면 앞에서 그만큼만 남긴다. */
+export function rankedPlaces(places: Place[], sort: PlaceSort, limit?: number) {
+  const sorted = [...places].sort(comparePlaces(sort))
+  return limit === undefined ? sorted : sorted.slice(0, limit)
+}
