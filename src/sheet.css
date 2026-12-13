@@ -101,3 +101,41 @@
 @media (prefers-reduced-motion: reduce) {
   .bottom-sheet, .home-content .maplibregl-ctrl-bottom-right { transition: none; }
 }
+
+/* 업체 상세와 같은 너비에서 메인 목록도 왼쪽 패널로 둔다. */
+@media (min-width: 900px) {
+  .home {
+    --sheet-visible: 0px;
+    display: grid;
+    grid-template-columns: 440px minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .home-content { display: contents; }
+
+  .map-area {
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    z-index: 0;
+  }
+
+  .bottom-sheet {
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;
+    inset: auto;
+    z-index: 2;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    border-radius: 0;
+    box-shadow: none;
+    border-right: 1px solid var(--line-neutral);
+    padding-top: 8px;
+    transition: none;
+  }
+
+  .bottom-sheet[data-full='true'] { padding-top: 8px; }
+
+  .sheet-toolbar { display: none; }
+}
